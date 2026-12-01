@@ -12,8 +12,8 @@ function parse_file(fname::String)
     sort(collect(cmap), by = last) .|> first
 end
 
-d01_p1(fname::String = "input") = reduce(*, @view parse_file(fname)[end - 2:end])
-d01_p2(fname::String = "input") = reduce(*, @view parse_file(fname)[begin:begin + 2])
+d01_p1(fname::String = "input") = prod(@view parse_file(fname)[end - 2:end])
+d01_p2(fname::String = "input") = prod(@view parse_file(fname)[begin:begin + 2])
 
 end #module
 
