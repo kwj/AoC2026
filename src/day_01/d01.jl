@@ -1,7 +1,8 @@
 
 module Day01
 
-# Return a list of container IDs, sorted by number of items in ascending order.
+# Return a list of container IDs, sorted in ascending order based on the number of
+# items within each container.
 function parse_file(fname::String)
     cmap = Dict{Int, Int}()
     for id in Iterators.map(s -> parse(Int, s), eachline(joinpath(@__DIR__, fname)))
