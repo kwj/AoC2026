@@ -4,8 +4,8 @@ module Day01
 # Return a list of container IDs, sorted by number of items in ascending order.
 function parse_file(fname::String)
     cmap = Dict{Int, Int}()
-    for n in readlines(joinpath(@__DIR__, fname)) .|> (s -> parse(Int, s))
-        cmap[n] = get(cmap, n, 0) + 1
+    for id in readlines(joinpath(@__DIR__, fname)) .|> (s -> parse(Int, s))
+        cmap[id] = get(cmap, id, 0) + 1
     end
 
     sort(collect(cmap), by = last) .|> first
