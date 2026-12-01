@@ -1,0 +1,67 @@
+# Advent of Code 2026
+
+URL: https://adventofcode.com/2026
+
+## Requirement
+
+I used the Julia programming language.
+
+* [Julia](https://julialang.org/) (confirmed to work with Julia v1.13.4)
+
+## Solutions
+
+* [Day 1: Dusty Shed](./src/day_01/d01.jl) d01_p1(), d01_p2()
+
+## How to use
+
+### [First time only] Setup dependencies for this project
+
+```console
+$ sh solve.sh init
+```
+
+### Place puzzle input data files into each solution folder in advance
+
+For example, if the input file for Day 1 is `input`:
+
+```console
+$ ls src/day_01/
+d01.jl  input
+$
+```
+
+### Start Julia REPL
+
+```console
+$ sh solve.sh
+               _
+   _       _ _(_)_     |  Documentation: https://docs.julialang.org
+  (_)     | (_) (_)    |
+   _ _   _| |_  __ _   |  Type "?" for help, "]?" for Pkg help.
+  | | | | | | |/ _` |  |
+  | | |_| | | | (_| |  |  Version 1.13.4 (2026-11-13)
+ _/ |\__'_|_|_|\__'_|  |  Official https://julialang.org release
+|__/                   |
+
+julia>
+```
+
+### Run solutions
+
+For example, both parts of Day 1 have their own solutions.
+
+```julia
+julia> d01_p1("input")
+****
+
+julia> d01_p2("input")
+****
+```
+
+
+## Note
+
+There are no puzlle input data files in this repository.
+Please get them from the AoC 2026 site.
+
+Please see [here](https://adventofcode.com/about#faq_copying) for the reasons.

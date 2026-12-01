@@ -1,0 +1,13 @@
+module AoC2026
+
+# include.(filter(contains(r".jl$"), readdir(joinpath(@__DIR__, "lib"), join = true)))
+
+solutions = [
+    "day_01/d01.jl",
+]
+
+for sol in solutions
+    include(joinpath(@__DIR__, sol))
+end
+
+end # module AoC2026
