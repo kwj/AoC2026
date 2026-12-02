@@ -14,7 +14,7 @@ end
 function d02_p1(fname::String = "input")
     # (1, 0) = (initial position [red], initial cumulative distance)
     foldl(parse_file(fname); init = (1, 0)) do (curr_wypt, acc), next_wypt
-        (next_wypt, acc + DIST_TBL[curr_wypt, next_wypt])
+        next_wypt, acc + DIST_TBL[curr_wypt, next_wypt]
     end |> last
 end
 
@@ -32,7 +32,11 @@ function d02_p2(fname::String = "input")
     for next_wypt in [1, N_WYPTS:-1:2...]
         !haskey(cmap, next_wypt) && continue
 
-        acc += DIST_TBL[curr_wypt, next_wypt] + (cmap[next_wypt] > 0 ? cmap[next_wypt] - 1 : 0) * N_WYPTS
+        acc += DIST_TBL[curr_wypt, next_wypt]
+        if cmap[next_wypt] > 1
+            acc += (cmap[next_wypt] - 1) * N_WYPTS
+        end
+
         curr_wypt = next_wypt
     end
 
