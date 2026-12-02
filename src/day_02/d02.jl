@@ -1,14 +1,14 @@
 
 module Day02
 
-const INSTRS = "roygbv"
-const N_INSTRS = length(INSTRS)
-const DIST_TBL = stack([circshift(collect(1:N_INSTRS), i) for i in 1:N_INSTRS], dims = 1)
+const WAYPOINTS = "roygbv"
+const N_WYPTS = length(WAYPOINTS)
+const DIST_TBL = stack([circshift(collect(1:N_WYPTS), i) for i in 1:N_WYPTS], dims = 1)
 
 function parse_file(fname::String)
-    conv = Dict{Char, Int}((c, idx) for (idx, c) in enumerate(INSTRS))
+    conv = Dict{Char, Int}((c, idx) for (idx, c) in enumerate(WAYPOINTS))
 
-    [conv[c] for c in readchomp(joinpath(@__DIR__, fname))]
+    (conv[c] for c in readchomp(joinpath(@__DIR__, fname)))
 end
 
 function d02_p1(fname::String = "input")
@@ -18,28 +18,22 @@ function d02_p1(fname::String = "input")
     end |> last
 end
 
-function select_instruction(curr_wypt, instr_set)
-    argmax(last, collect(enumerate(DIST_TBL[curr_wypt, :]))[collect(instr_set)]) |> first
-end
-
 function d02_p2(fname::String = "input")
-    instr_set = Set{Int}()
     cmap = Dict{Int, Int}()
     for instr in parse_file(fname)
-        if instr ∉ instr_set
-            push!(instr_set, instr)
-        end
         cmap[instr] = get(cmap, instr, 0) + 1
     end
 
     acc = 0
     curr_wypt = 1 # red
-    while !isempty(instr_set)
-        instr = select_instruction(curr_wypt, instr_set)
-        acc += DIST_TBL[curr_wypt, instr] + (cmap[instr] > 0 ? cmap[instr] - 1 : 0) * N_INSTRS
 
-        delete!(instr_set, instr)
-        curr_wypt = instr
+    # Order of checking
+    # red(1) -> violet(6) -> blue(5) -> green(4) -> yellow(3) -> orange(2)
+    for next_wypt in [1, N_WYPTS:-1:2...]
+        !haskey(cmap, next_wypt) && continue
+
+        acc += DIST_TBL[curr_wypt, next_wypt] + (cmap[next_wypt] > 0 ? cmap[next_wypt] - 1 : 0) * N_WYPTS
+        curr_wypt = next_wypt
     end
 
     acc
