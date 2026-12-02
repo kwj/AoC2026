@@ -1,4 +1,4 @@
 Manifest.toml
 input*
 *.txt
-tc.jl
+tc*.jl
