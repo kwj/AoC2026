@@ -11,6 +11,7 @@ I used the Julia programming language.
 ## Solutions
 
 * [Day 1: Dusty Shed](./src/day_01/d01.jl) d01_p1(), d01_p2()
+* [Day 2: Fulminating Farmland](./src/day_02/d02.jl) d02_p1(), d02_p2()
 
 ## How to use
 
