@@ -49,8 +49,9 @@ function d03_p2(fname::String = "input")
         (all_trees[x], all_trees[y])
         for x in 1:lastindex(all_trees) - 1
         for y in (x + 1):lastindex(all_trees)
+        if all_trees[x][2] < all_trees[y][2]
     )
-    count_square(tree_map, Iterators.filter(((p1, p2),) -> p1[2] < p2[2], pair_gen))
+    count_square(tree_map, pair_gen)
 end
 
 end #module
