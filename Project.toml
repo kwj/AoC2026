@@ -2,9 +2,3 @@ name = "AoC2026"
 uuid = "48cdddf4-e78d-43c9-bdac-e16f98e7653a"
 version = "0.1.0"
 authors = ["kwj <kwj@vlax.net>"]
-
-[deps]
-Combinatorics = "861a8166-3701-5b0c-9a16-15d98fcdc6aa"
-
-[compat]
-Combinatorics = "1.1.0"

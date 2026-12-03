@@ -1,8 +1,6 @@
 
 module Day03
 
-import Combinatorics: combinations
-
 const CIdx = CartesianIndex
 
 function parse_file(fname::String)
@@ -23,7 +21,15 @@ function d03_p1(fname::String = "input")
 
     acc = 0
     for (idx, line) in enumerate(eachrow(@view tree_map[1:end - 1, :]))
-        acc += count_square(tree_map, combinations(CIdx.(idx, findall(!iszero, line)), 2))
+        lst = CIdx.(idx, findall(!iszero, line))
+        length(lst) > 1 || continue
+
+        pair_gen = (
+            (lst[x], lst[y])
+            for x in 1:lastindex(lst) - 1
+            for y in (x + 1):lastindex(lst)
+        )
+        acc += count_square(tree_map, pair_gen)
     end
 
     acc
@@ -31,17 +37,14 @@ end
 
 function d03_p2(fname::String = "input")
     tree_map = parse_file(fname)
-    all_trees = findall(!iszero, tree_map)
+    all_trees = sort!(findall(!iszero, tree_map), by = x -> (x[1], x[2]))
 
-    acc = 0
-    for p1 in all_trees
-        p2s = filter(p2 -> p2[1] >= p1[1] && p2[2] > p1[2], all_trees)
-        if !isempty(p2s)
-            acc += count_square(tree_map, Iterators.map(p2 -> (p1, p2), p2s))
-        end
-    end
-
-    acc
+    pair_gen = (
+        (all_trees[x], all_trees[y])
+        for x in 1:lastindex(all_trees) - 1
+        for y in (x + 1):lastindex(all_trees)
+    )
+    count_square(tree_map, Iterators.filter(((p1, p2),) -> p1[2] < p2[2], pair_gen))
 end
 
 end #module
