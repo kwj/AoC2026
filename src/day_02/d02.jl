@@ -6,6 +6,9 @@ const N_WYPTS = length(WAYPOINTS)
 
 # red(1), orange(2), yellow(3), green(4), blue(5), violet(6)
 const C_TBL = Dict{Char, Int}((c, idx) for (idx, c) in enumerate(WAYPOINTS))
+
+# row: current waypoint
+# col: next waypoint
 const DISTANCE = stack([circshift(collect(1:N_WYPTS), i) for i in 1:N_WYPTS], dims = 1)
 
 parse_file(fname::String) = readchomp(joinpath(@__DIR__, fname))
