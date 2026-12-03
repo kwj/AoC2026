@@ -14,9 +14,10 @@ const DISTANCE = stack([circshift(collect(1:N_WYPTS), i) for i in 1:N_WYPTS], di
 parse_file(fname::String) = readchomp(joinpath(@__DIR__, fname))
 
 function total_distance(instrs)
-    # ('r', 0) = (initial position [red], initial cumulative distance)
-    foldl(instrs; init = ('r', 0)) do (curr_wypt, acc), next_wypt
-        next_wypt, acc + DISTANCE[C_TBL[curr_wypt], C_TBL[next_wypt]]
+    # (1, 0) = (initial position [red], initial cumulative distance)
+    foldl(instrs; init = (1, 0)) do (curr_wypt, acc), instr
+        next_wypt = C_TBL[instr]
+        next_wypt, acc + DISTANCE[curr_wypt, next_wypt]
     end |> last
 end
 
