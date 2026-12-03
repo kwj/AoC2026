@@ -18,16 +18,21 @@ end
 
 function d03_p1(fname::String = "input")
     tree_map = parse_file(fname)
+    all_trees = sort!(findall(!iszero, tree_map), by = x -> (x[1], x[2]))
+    @assert length(all_trees) >= 4 "At least 4 trees are required."
+
+    stop_idxes = findall(diff(map(x -> x[1], all_trees)) .!= 0)
+    start_idxes = pushfirst!(stop_idxes .+ 1, 1)
+    push!(stop_idxes, lastindex(all_trees))
 
     acc = 0
-    for (idx, line) in enumerate(eachrow(@view tree_map[1:end - 1, :]))
-        lst = CIdx.(idx, findall(!iszero, line))
-        length(lst) > 1 || continue
+    for (i, j) in Iterators.map(tuple, start_idxes, stop_idxes)
+        i == j && continue
 
         pair_gen = (
-            (lst[x], lst[y])
-            for x in 1:lastindex(lst) - 1
-            for y in (x + 1):lastindex(lst)
+            (all_trees[x], all_trees[y])
+            for x in i:(j - 1)
+            for y in (x + 1):j
         )
         acc += count_square(tree_map, pair_gen)
     end
