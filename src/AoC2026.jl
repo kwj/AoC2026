@@ -5,6 +5,7 @@ module AoC2026
 solutions = [
     "day_01/d01.jl",
     "day_02/d02.jl",
+    "day_03/d03.jl",
 ]
 
 for sol in solutions
