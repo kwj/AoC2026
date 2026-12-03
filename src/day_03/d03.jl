@@ -38,6 +38,7 @@ end
 function d03_p2(fname::String = "input")
     tree_map = parse_file(fname)
     all_trees = sort!(findall(!iszero, tree_map), by = x -> (x[1], x[2]))
+    @assert length(all_trees) >= 4 "At least 4 trees are required."
 
     pair_gen = (
         (all_trees[x], all_trees[y])
