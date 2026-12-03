@@ -3,44 +3,31 @@ module Day02
 
 const WAYPOINTS = "roygbv"
 const N_WYPTS = length(WAYPOINTS)
-const DIST_TBL = stack([circshift(collect(1:N_WYPTS), i) for i in 1:N_WYPTS], dims = 1)
 
-function parse_file(fname::String)
-    conv = Dict{Char, Int}((c, idx) for (idx, c) in enumerate(WAYPOINTS))
+# red(1), orange(2), yellow(3), green(4), blue(5), violet(6)
+const C_TBL = Dict{Char, Int}((c, idx) for (idx, c) in enumerate(WAYPOINTS))
+const DISTANCE = stack([circshift(collect(1:N_WYPTS), i) for i in 1:N_WYPTS], dims = 1)
 
-    (conv[c] for c in readchomp(joinpath(@__DIR__, fname)))
-end
+parse_file(fname::String) = readchomp(joinpath(@__DIR__, fname))
 
-function d02_p1(fname::String = "input")
-    # (1, 0) = (initial position [red], initial cumulative distance)
-    foldl(parse_file(fname); init = (1, 0)) do (curr_wypt, acc), next_wypt
-        next_wypt, acc + DIST_TBL[curr_wypt, next_wypt]
+function total_distance(instrs)
+    # ('r', 0) = (initial position [red], initial cumulative distance)
+    foldl(instrs; init = ('r', 0)) do (curr_wypt, acc), next_wypt
+        next_wypt, acc + DISTANCE[C_TBL[curr_wypt], C_TBL[next_wypt]]
     end |> last
 end
 
+function d02_p1(fname::String = "input")
+    parse_file(fname) |> total_distance
+end
+
+# Order of checking colors in part 2
+# red -> violet -> blue -> green -> yellow -> orange
+const PRIORITY_TBL = Dict{Char, Int}((c, idx) for (idx, c) in enumerate("rvbgyo"))
+get_priority = Base.Fix1(getindex, PRIORITY_TBL)
+
 function d02_p2(fname::String = "input")
-    cmap = Dict{Int, Int}()
-    for instr in parse_file(fname)
-        cmap[instr] = get(cmap, instr, 0) + 1
-    end
-
-    acc = 0
-    curr_wypt = 1 # red
-
-    # Order of checking
-    # red(1) -> violet(6) -> blue(5) -> green(4) -> yellow(3) -> orange(2)
-    for next_wypt in [1, N_WYPTS:-1:2...]
-        !haskey(cmap, next_wypt) && continue
-
-        acc += DIST_TBL[curr_wypt, next_wypt]
-        if cmap[next_wypt] > 1
-            acc += (cmap[next_wypt] - 1) * N_WYPTS
-        end
-
-        curr_wypt = next_wypt
-    end
-
-    acc
+    sort!(collect(parse_file(fname)); by = get_priority) |> total_distance
 end
 
 end #module
