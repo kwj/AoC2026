@@ -1,8 +1,6 @@
 
 module Day03
 
-const CIdx = CartesianIndex
-
 function parse_file(fname::String)
     # true: tree, false: ground
     map(ch -> ch == '#', stack(collect.(readlines(joinpath(@__DIR__, fname))), dims = 1))
@@ -10,7 +8,7 @@ end
 
 function count_square(tree_map::Matrix{Bool}, pair_iter)
     count(pair_iter) do (p1, p2)
-        delta = CIdx(p2[2] - p1[2], p1[1] - p2[1])
+        delta = CartesianIndex(p2[2] - p1[2], p1[1] - p2[1])
         p3, p4 = p1 + delta, p2 + delta
         checkbounds(Bool, tree_map, [p3, p4]) && tree_map[p3] && tree_map[p4]
     end
