@@ -20,7 +20,7 @@ function d03_p1(fname::String = "input")
     tree_map = parse_file(fname)
 
     # Cartesian indices in row-major order
-    all_trees = sort!(findall(!iszero, tree_map), by = x -> (x[1], x[2]))
+    all_trees = sort!(findall(tree_map), by = x -> (x[1], x[2]))
     @assert length(all_trees) >= 4 "At least 4 trees are required."
 
     # (start index, stop index): trees in the same row are grouped
@@ -50,7 +50,7 @@ function d03_p2(fname::String = "input")
     tree_map = parse_file(fname)
 
     # Cartesian indices in row-major order
-    all_trees = sort!(findall(!iszero, tree_map), by = x -> (x[1], x[2]))
+    all_trees = sort!(findall(tree_map), by = x -> (x[1], x[2]))
     @assert length(all_trees) >= 4 "At least 4 trees are required."
 
     pair_gen = (
