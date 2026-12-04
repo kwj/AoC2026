@@ -14,12 +14,12 @@ function find_min_period(v::Vector{Char})
     for k = 1:max_idx
         for i = 1:k
             empty!(chars)
-            for pos = i:k:max_idx
-                v[pos] == '?' && continue
+            for idx = i:k:max_idx
+                v[idx] == '?' && continue
                 if isempty(chars)
-                    push!(chars, v[pos])
+                    push!(chars, v[idx])
                 else
-                    chars[begin] != v[pos] && @goto next_period
+                    chars[begin] != v[idx] && @goto next_period
                 end
             end
         end
