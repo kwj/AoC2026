@@ -23,7 +23,7 @@ function d03_p1(fname::String = "input")
     trees = sort!(findall(tree_map), by = x -> (x[1], x[2]))
     @assert length(trees) >= 4 "At least 4 trees are required."
 
-    # (start index, stop index): trees in the same row are grouped
+    # [(start index, end index), ...]: trees in the same row are grouped
     segments = Iterators.accumulate(
         ((_, j), x) -> (j + 1, x),
         push!(findall(diff(map(x -> x[1], trees)) .!= 0), lastindex(trees));
@@ -32,9 +32,10 @@ function d03_p1(fname::String = "input")
 
     acc = 0
     for (i, j) in segments
-        # Skip if it's the bottom row
+        # Skip if the starting point is in the bottom row
         trees[i][1] == size(trees, 1) && break
 
+        # Make combinations of the starting and end point of an edge
         pair_gen = (
             (trees[x], trees[y])
             for x in i:(j - 1)
@@ -53,10 +54,11 @@ function d03_p2(fname::String = "input")
     trees = sort!(findall(tree_map), by = x -> (x[1], x[2]))
     @assert length(trees) >= 4 "At least 4 trees are required."
 
+    # Make combinations of the starting and end point of an edge
     pair_gen = (
         (trees[x], trees[y])
         for x in 1:lastindex(trees) - 1
-        if trees[x][1] < size(trees, 1) # Skip if it's the bottom row
+        if trees[x][1] < size(trees, 1) # Skip if the starting point is in the bottom row
         for y in (x + 1):lastindex(trees)
         if trees[x][2] < trees[y][2] # Only when the end point is relatively to the right
     )
