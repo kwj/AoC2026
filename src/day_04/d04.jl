@@ -6,12 +6,24 @@ function parse_file(fname::String)
 end
 
 function find_min_period(v::Vector{Char})
-    k_init = length(delete!(Set(v), '?'))
-    iszero(k_init) && return 1
+    max_idx = lastindex(v)
+    chars = Vector{Char}()
+    for k = 1:max_idx
+        for i = 1:k
+            empty!(chars)
+            for pos = i:k:max_idx
+                v[pos] == '?' && continue
+                if isempty(chars)
+                    push!(chars, v[pos])
+                else
+                    chars[begin] != v[pos] && @goto next_period
+                end
+            end
+        end
 
-    len = length(v)
-    for k = k_init:len
-        all(s -> length(Set(('?', v[s:k:end]...))) <= 2, 1:len) && return k
+        return k
+
+        @label next_period
     end
 
     error("Unreachable")
