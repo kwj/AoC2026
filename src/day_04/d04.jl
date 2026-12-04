@@ -2,24 +2,25 @@
 module Day04
 
 function parse_file(fname::String)
-    collect.(readlines(joinpath(@__DIR__, fname)))
+    codeunits.(readlines(joinpath(@__DIR__, fname)))
 end
 
-function find_min_period(v::Vector{Char})
+function find_min_period(v::DenseArray{UInt8})
+    QUESTION_MARK = UInt8('?')
     max_idx = lastindex(v)
-    chars = Vector{Char}() # At most one element
 
     # k: period
     # i: start index of period `k`
     for k = 1:max_idx
         for i = 1:k
-            empty!(chars)
+            prev = QUESTION_MARK
             for idx = i:k:max_idx
-                v[idx] == '?' && continue
-                if isempty(chars)
-                    push!(chars, v[idx])
+                x = v[idx]
+                x == QUESTION_MARK && continue
+                if prev == QUESTION_MARK
+                    prev = x
                 else
-                    chars[begin] != v[idx] && @goto next_period
+                    x != prev && @goto next_period
                 end
             end
         end
