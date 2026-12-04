@@ -58,7 +58,7 @@ function d03_p2(fname::String = "input")
         for x in 1:lastindex(all_trees) - 1
         if all_trees[x][1] < size(all_trees, 1) # Skip if it's the bottom row
         for y in (x + 1):lastindex(all_trees)
-        if all_trees[x][2] < all_trees[y][2]
+        if all_trees[x][2] < all_trees[y][2] # Only when the end point is relatively to the right
     )
     count_square(tree_map, pair_gen)
 end
