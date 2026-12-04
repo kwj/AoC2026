@@ -20,23 +20,23 @@ function d03_p1(fname::String = "input")
     tree_map = parse_file(fname)
 
     # Cartesian indices in row-major order
-    all_trees = sort!(findall(tree_map), by = x -> (x[1], x[2]))
-    @assert length(all_trees) >= 4 "At least 4 trees are required."
+    trees = sort!(findall(tree_map), by = x -> (x[1], x[2]))
+    @assert length(trees) >= 4 "At least 4 trees are required."
 
     # (start index, stop index): trees in the same row are grouped
     segments = Iterators.accumulate(
         ((_, j), x) -> (j + 1, x),
-        push!(findall(diff(map(x -> x[1], all_trees)) .!= 0), lastindex(all_trees));
+        push!(findall(diff(map(x -> x[1], trees)) .!= 0), lastindex(trees));
         init = (0, 0)
     )
 
     acc = 0
     for (i, j) in segments
         # Skip if it's the bottom row
-        all_trees[i][1] == size(all_trees, 1) && break
+        trees[i][1] == size(trees, 1) && break
 
         pair_gen = (
-            (all_trees[x], all_trees[y])
+            (trees[x], trees[y])
             for x in i:(j - 1)
             for y in (x + 1):j
         )
@@ -50,15 +50,15 @@ function d03_p2(fname::String = "input")
     tree_map = parse_file(fname)
 
     # Cartesian indices in row-major order
-    all_trees = sort!(findall(tree_map), by = x -> (x[1], x[2]))
-    @assert length(all_trees) >= 4 "At least 4 trees are required."
+    trees = sort!(findall(tree_map), by = x -> (x[1], x[2]))
+    @assert length(trees) >= 4 "At least 4 trees are required."
 
     pair_gen = (
-        (all_trees[x], all_trees[y])
-        for x in 1:lastindex(all_trees) - 1
-        if all_trees[x][1] < size(all_trees, 1) # Skip if it's the bottom row
-        for y in (x + 1):lastindex(all_trees)
-        if all_trees[x][2] < all_trees[y][2] # Only when the end point is relatively to the right
+        (trees[x], trees[y])
+        for x in 1:lastindex(trees) - 1
+        if trees[x][1] < size(trees, 1) # Skip if it's the bottom row
+        for y in (x + 1):lastindex(trees)
+        if trees[x][2] < trees[y][2] # Only when the end point is relatively to the right
     )
     count_square(tree_map, pair_gen)
 end
