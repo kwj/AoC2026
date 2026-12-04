@@ -21,12 +21,14 @@ function d03_p1(fname::String = "input")
     all_trees = sort!(findall(!iszero, tree_map), by = x -> (x[1], x[2]))
     @assert length(all_trees) >= 4 "At least 4 trees are required."
 
-    stop_idxes = findall(diff(map(x -> x[1], all_trees)) .!= 0)
-    start_idxes = pushfirst!(stop_idxes .+ 1, 1)
-    push!(stop_idxes, lastindex(all_trees))
+    segments = Iterators.accumulate(
+        ((_, j), x) -> (j + 1, x),
+        push!(findall(diff(map(x -> x[1], all_trees)) .!= 0), lastindex(all_trees));
+        init = (0, 0)
+    )
 
     acc = 0
-    for (i, j) in Iterators.map(tuple, start_idxes, stop_idxes)
+    for (i, j) in segments
         i == j && continue
 
         pair_gen = (
