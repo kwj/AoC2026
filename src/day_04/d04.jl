@@ -7,7 +7,10 @@ end
 
 function find_min_period(v::Vector{Char})
     max_idx = lastindex(v)
-    chars = Vector{Char}()
+    chars = Vector{Char}() # At most one element
+
+    # k: period
+    # i: start index of period `k`
     for k = 1:max_idx
         for i = 1:k
             empty!(chars)
