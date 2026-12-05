@@ -162,8 +162,8 @@ function rplmt(n::Int, src::Int, dst::Int)
             x = 10x + q
             d = div(d, 10)
         end
-    else
-        x = src == 0 ? dst : x
+    elseif iszero(src)
+        x = dst
     end
 
     x
