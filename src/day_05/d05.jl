@@ -5,10 +5,7 @@ module Day05
 Note: This program assumes that numbers in placeholders of [A->B] are less than 10.
 =#
 
-import ..Util: undigits
-
 struct ControlPanel
-    limiter::Bool
     addn::Vector{Int}
     mult::Vector{Int}
     divn::Vector{Int}
@@ -21,7 +18,7 @@ function parse_file(fname::String)
     split(readchomp(joinpath(@__DIR__, fname)), r"[ \[\]]"; keepempty = false)
 end
 
-function make_panel(buttons, limiter)
+function make_panel(buttons)
     a = Vector{Int}()
     m = Vector{Int}()
     d = Vector{Int}()
@@ -39,38 +36,40 @@ function make_panel(buttons, limiter)
         elseif b[1] == 'b'
             bksp = true
         elseif contains(b, "->")
-            push!(r, Tuple(parse.(Int, split(b, "->"))))
+            x, y = Tuple(parse.(Int, split(b, "->")))
+            @assert 0 <= x < 10 && 0 <= y < 10 "The values must be 0 or greater and less than 10."
+            push!(r, (x, y))
         else
             push!(a, parse(Int, b))
         end
     end
 
-    ControlPanel(limiter, a, m, d, r, oct, bksp)
+    ControlPanel(a, m, d, r, oct, bksp)
 end
-
-(p::ControlPanel)(n::Int) = p([n])
 
 function (p::ControlPanel)(ns::Vector{Int})
     result = Vector{Int}()
-    limit = 9_999
+    sizehint!(
+        result,
+        length(ns) * (
+            length(p.addn) +
+            length(p.mult) +
+            length(p.divn) +
+            length(p.rplmt) +
+            (p.oct ? 1 : 0) +
+            (p.bksp ? 1 : 0)
+        )
+    )
 
     for n in ns
         # Addition
         for x in p.addn
-            tmp = 10n + x
-            if p.limiter && tmp > limit
-                tmp = n
-            end
-            push!(result, tmp)
+            push!(result, 10n + x)
         end
 
         # Multiplication
         for x in p.mult
-            tmp = n * x
-            if p.limiter && tmp > limit
-                tmp = n
-            end
-            push!(result, tmp)
+            push!(result, n * x)
         end
 
         # Division
@@ -80,16 +79,12 @@ function (p::ControlPanel)(ns::Vector{Int})
 
         # Replacement
         for (a, b) in p.rplmt
-            push!(result, map(d -> d == a ? b : d, digits(n)) |> undigits)
+            push!(result, rplmt(n, a, b))
         end
 
         # Octal
         if p.oct
-            tmp = parse(Int, string(n, base = 8))
-            if p.limiter && tmp > limit
-                tmp = n
-            end
-            push!(result, tmp)
+            push!(result, oct(n))
         end
 
         # Backspace
@@ -101,8 +96,97 @@ function (p::ControlPanel)(ns::Vector{Int})
     result
 end
 
+function (p::ControlPanel)(curr_tbl::Vector{Int}, next_tbl::Vector{Int})
+    @assert length(curr_tbl) == length(next_tbl) "Both tables must be of the same size."
+    limit = 9_999
+
+    for n in curr_tbl
+        isnegative(n) && continue
+
+        # Addition
+        for x in p.addn
+            tmp = 10n + x
+            if tmp > limit
+                tmp = n
+            end
+            next_tbl[tmp + 1] = tmp
+        end
+
+        # Multiplication
+        for x in p.mult
+            tmp = n * x
+            if tmp > limit
+                tmp = n
+            end
+            next_tbl[tmp + 1] = tmp
+        end
+
+        # Division
+        for x in p.divn
+            tmp = div(n, x)
+            next_tbl[tmp + 1] = tmp
+        end
+
+        # Replacement
+        for (a, b) in p.rplmt
+            tmp = rplmt(n, a, b)
+            next_tbl[tmp + 1] = tmp
+        end
+
+        # Octal
+        if p.oct
+            tmp = oct(n)
+            if tmp > limit
+                tmp = n
+            end
+            next_tbl[tmp + 1] = tmp
+        end
+
+        # Backspace
+        if p.bksp
+            tmp = div(n, 10)
+            next_tbl[tmp + 1] = tmp
+        end
+    end
+end
+
+# Avoid memory consumption istead of `evalpoly(10, replace!(digits(n), src => dst))`
+function rplmt(n::Int, src::Int, dst::Int)
+    x = 0
+
+    if n > 0
+        d = prevpow(10, n)
+        while d > 0
+            q, n = divrem(n, d)
+            q = (q == src) ? dst : q
+            x = 10x + q
+            d = div(d, 10)
+        end
+    else
+        x = src == 0 ? dst : x
+    end
+
+    x
+end
+
+# Avoid memory consumption instead of `parse(Int, string(n, base = 8))`
+function oct(n::Int)
+    x = 0
+
+    if n > 0
+        d = prevpow(8, n)
+        while d > 0
+            q, n = divrem(n, d)
+            x = 10x + q
+            d = div(d, 8)
+        end
+    end
+
+    x
+end
+
 function d05_p1(fname::String = "input")
-    panel = make_panel(parse_file(fname), false)
+    panel_op = make_panel(parse_file(fname))
 
     numbers = Vector{Int}([0])
     next_numbers = Vector{Int}()
@@ -110,7 +194,7 @@ function d05_p1(fname::String = "input")
 
     for _ = 1:3
         empty!(next_numbers)
-        next_numbers = unique!(panel(numbers))
+        next_numbers = unique!(panel_op(numbers))
 
         union!(result, next_numbers)
         numbers, next_numbers = next_numbers, numbers
@@ -120,20 +204,23 @@ function d05_p1(fname::String = "input")
 end
 
 function d05_p2(fname::String = "input")
-    panel = make_panel(parse_file(fname), true)
+    panel_op = make_panel(parse_file(fname))
+    tbl_size = 10_000
 
-    numbers = Vector{Int}([0])
-    next_numbers = Vector{Int}()
+    numbers = fill(-1, tbl_size)
+    numbers[1] = 0
+    next_numbers = fill(-1, tbl_size)
 
+    cnt = 0
     while true
-        empty!(next_numbers)
-        next_numbers = unique!(panel(numbers))
+        fill!(next_numbers, -1)
+        panel_op(numbers, next_numbers)
 
         numbers == next_numbers && break
         numbers, next_numbers = next_numbers, numbers
     end
 
-    sum(numbers)
+    sum(numbers) + count(isnegative, numbers)
 end
 
 end #module
