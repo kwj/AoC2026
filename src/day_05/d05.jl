@@ -212,6 +212,7 @@ function d05_p2(fname::String = "input")
     next_numbers = fill(-1, tbl_size)
 
     while true
+        # [Warn] The 2nd argument is updated after calling panel_op(arg1, arg2).
         fill!(next_numbers, -1)
         panel_op(numbers, next_numbers)
 
