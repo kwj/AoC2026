@@ -16,11 +16,12 @@ function find_min_period(v::DenseArray{UInt8})
             prev = QUESTION_MARK
             for idx = i:k:max_idx
                 x = v[idx]
-                x == QUESTION_MARK && continue
-                if prev == QUESTION_MARK
+                if x == QUESTION_MARK || x == prev
+                    continue
+                elseif prev == QUESTION_MARK
                     prev = x
                 else
-                    x != prev && @goto next_period
+                    @goto next_period
                 end
             end
         end
