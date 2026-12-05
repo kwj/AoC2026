@@ -211,7 +211,6 @@ function d05_p2(fname::String = "input")
     numbers[1] = 0
     next_numbers = fill(-1, tbl_size)
 
-    cnt = 0
     while true
         fill!(next_numbers, -1)
         panel_op(numbers, next_numbers)
