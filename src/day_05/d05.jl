@@ -215,6 +215,7 @@ function d05_p2(fname::String = "input")
         fill!(next_numbers, -1)
         panel_op(numbers, next_numbers)
 
+        # Remain only new values to the next round.
         next_flag = false
         for (idx, v) in enumerate(next_numbers)
             isnegative(v) && continue
