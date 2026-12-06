@@ -192,10 +192,8 @@ function d05_p1(fname::String = "input")
     result = Set{Int}([0])
 
     for _ = 1:3
-        next_numbers = unique(panel_op(numbers))
-
-        union!(result, next_numbers)
-        numbers = next_numbers
+        numbers = unique(panel_op(numbers))
+        union!(result, numbers)
     end
 
     sum(result)
