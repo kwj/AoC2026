@@ -189,15 +189,13 @@ function d05_p1(fname::String = "input")
     panel_op = make_panel(parse_file(fname))
 
     numbers = Vector{Int}([0])
-    next_numbers = Vector{Int}()
     result = Set{Int}([0])
 
     for _ = 1:3
-        empty!(next_numbers)
-        next_numbers = unique!(panel_op(numbers))
+        next_numbers = unique(panel_op(numbers))
 
         union!(result, next_numbers)
-        numbers, next_numbers = next_numbers, numbers
+        numbers = next_numbers
     end
 
     sum(result)
