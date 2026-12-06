@@ -64,7 +64,7 @@ function (p::ControlPanel)(ns::Vector{Int})
     for n in ns
         # Addition
         for x in p.addn
-            push!(result, 10n + x)
+            push!(result, prevpow(10, x) * 10n + x)
         end
 
         # Multiplication
@@ -105,7 +105,7 @@ function (p::ControlPanel)(curr_tbl::Vector{Int}, next_tbl::Vector{Int})
 
         # Addition
         for x in p.addn
-            tmp = 10n + x
+            tmp = prevpow(10, x) * 10n + x
             if tmp > limit
                 tmp = n
             end
