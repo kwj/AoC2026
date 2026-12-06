@@ -209,6 +209,7 @@ function d05_p2(fname::String = "input")
 
     numbers = fill(-1, tbl_size)
     numbers[1] = 0
+    result = copy(numbers)
     next_numbers = fill(-1, tbl_size)
 
     while true
@@ -216,11 +217,22 @@ function d05_p2(fname::String = "input")
         fill!(next_numbers, -1)
         panel_op(numbers, next_numbers)
 
-        numbers == next_numbers && break
+        next_flag = false
+        for (idx, v) in enumerate(next_numbers)
+            isnegative(v) && continue
+            if isnegative(result[idx])
+                result[idx] = v
+                next_flag = true
+            else
+                next_numbers[idx] = -1
+            end
+        end
+        !next_flag && break
+
         numbers, next_numbers = next_numbers, numbers
     end
 
-    sum(numbers) + count(isnegative, numbers)
+    sum(result) + count(isnegative, result)
 end
 
 end #module
