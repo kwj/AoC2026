@@ -201,35 +201,35 @@ end
 
 function d05_p2(fname::String = "input")
     panel_op = make_panel(parse_file(fname))
-    tbl_size = 10_000
 
-    numbers = fill(-1, tbl_size)
-    numbers[1] = 0
-    result = copy(numbers)
-    next_numbers = fill(-1, tbl_size)
+    tbl_size = 10_000
+    curr_tbl = fill(-1, tbl_size)
+    curr_tbl[1] = 0
+    result_tbl = copy(curr_tbl)
+    next_tbl = fill(-1, tbl_size)
 
     while true
         # [Warn] The 2nd argument is updated after calling panel_op(arg1, arg2).
-        fill!(next_numbers, -1)
-        panel_op(numbers, next_numbers)
+        fill!(next_tbl, -1)
+        panel_op(curr_tbl, next_tbl)
 
         # Remain only new values to the next round.
         next_flag = false
-        for (idx, v) in enumerate(next_numbers)
+        for (idx, v) in enumerate(next_tbl)
             isnegative(v) && continue
-            if isnegative(result[idx])
-                result[idx] = v
+            if isnegative(result_tbl[idx])
+                result_tbl[idx] = v
                 next_flag = true
             else
-                next_numbers[idx] = -1
+                next_tbl[idx] = -1
             end
         end
         !next_flag && break
 
-        numbers, next_numbers = next_numbers, numbers
+        curr_tbl, next_tbl = next_tbl, curr_tbl
     end
 
-    sum(result) + count(isnegative, result)
+    sum(result_tbl) + count(isnegative, result_tbl)
 end
 
 end #module
