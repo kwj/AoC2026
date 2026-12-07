@@ -105,10 +105,11 @@ function d06_p2(
     light_1, light_2, light_3 = align_points
     delta_12 = light_2 - light_1
     delta_13 = light_3 - light_1
-    indices = first(filter(v -> v[2] - v[1] == delta_12 && v[3] - v[1] == delta_13, vs))
-    @assert !isempty(indices) "No answer was found! Something went wrong."
+    result = filter(v -> v[2] - v[1] == delta_12 && v[3] - v[1] == delta_13, vs)
+    @assert length(result) == 1 "No definitive answer was found! Something went wrong."
 
-    Tuple(indices[end] + (light_1 - indices[1]))
+    cidx_1, _, _, cidx_target = first(result)
+    Tuple(cidx_target + (light_1 - cidx_1))
 end
 
 end #module
