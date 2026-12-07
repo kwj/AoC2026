@@ -74,15 +74,14 @@ function d06_p2(
     end
 
     # Create a matrix of light IDs.
-    x_len, y_len = Tuple(maximum(values(coords)))
-    mat = zeros(Int, x_len, y_len)
+    mat = zeros(Int, Tuple(maximum(values(coords))))
     for (k, v) in coords
         mat[v] = k
     end
 
     # Determine the placement of the remaining lights in column-major order.
-    for x = 2:x_len
-        for y = 2:y_len
+    for x = 2:lastindex(mat, 1)
+        for y = 2:lastindex(mat, 2)
             light = first(
                 x for x in intersect(adj_dict[mat[x, y - 1]], adj_dict[mat[x - 1, y]])
                 if !haskey(coords, x)

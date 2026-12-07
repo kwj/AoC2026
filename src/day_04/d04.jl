@@ -7,14 +7,13 @@ end
 
 function find_min_period(v::DenseArray{UInt8})
     QUESTION_MARK = UInt8('?')
-    max_idx = lastindex(v)
 
     # k: period
     # i: start index of period `k`
-    for k = 1:max_idx
+    for k = eachindex(v)
         for i = 1:k
             prev = QUESTION_MARK
-            for idx = i:k:max_idx
+            for idx = i:k:lastindex(v)
                 x = v[idx]
                 if x == QUESTION_MARK || x == prev
                     continue

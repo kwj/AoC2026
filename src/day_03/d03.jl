@@ -55,7 +55,7 @@ function d03_p2(fname::String = "input")
     # Make combinations of the starting and end point of an edge
     pair_gen = (
         (trees[x], trees[y])
-        for x in 1:lastindex(trees) - 1
+        for x in firstindex(trees):lastindex(trees) - 1
         if trees[x][1] < size(trees, 1) # Skip if the starting point is in the bottom row
         for y in (x + 1):lastindex(trees)
         if trees[x][2] < trees[y][2] # Only when the end point is relatively to the right
