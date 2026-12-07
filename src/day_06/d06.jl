@@ -75,8 +75,8 @@ function d06_p2(
 
     # Create a matrix of light IDs.
     mat = zeros(Int, Tuple(maximum(values(coords))))
-    for (k, v) in coords
-        mat[v] = k
+    for (light_id, c_idx) in coords
+        mat[c_idx] = light_id
     end
 
     # Determine the placement of the remaining lights in column-major order.
@@ -96,8 +96,8 @@ function d06_p2(
     vs = Vector{Vector{CIdx{2}}}()
     for j = 0:3
         A = rotl90(mat, j)
-        push!(vs, [something(findfirst(==(k), A)) for k = [1, 2, 3, target]])
-        push!(vs, [something(findfirst(==(k), A')) for k = [1, 2, 3, target]])
+        push!(vs, [something(findfirst(==(k), A)) for k = (1, 2, 3, target)])
+        push!(vs, [something(findfirst(==(k), A')) for k = (1, 2, 3, target)])
     end
 
     # Determine the correct orientation of the grid, and get the coordinates of lights.
