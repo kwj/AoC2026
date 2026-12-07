@@ -47,7 +47,7 @@ end
 function d06_p2(
     fname::String = "input";
     target::Int = 2026,
-    ctrl_points::Vector{CIdx{2}} = CIdx.([(47, 30), (29, 59), (56, 35)])
+    align_points::Vector{CIdx{2}} = CIdx.([(47, 30), (29, 59), (56, 35)])
 )
     adj_dict = parse_file(fname)
 
@@ -96,7 +96,7 @@ function d06_p2(
         end
     end
 
-    # Get the coordinates of the control lights, ID = 1, 2, 3, and the target.
+    # Get the coordinates of the lights for alignment (ID = 1, 2, 3), and the target.
     vs = Vector{Vector{CIdx{2}}}()
     for j = 0:3
         A = rotl90(mat, j)
@@ -105,7 +105,7 @@ function d06_p2(
     end
 
     # Determine the orientation of the grid and get the coordinate of the target.
-    light_1, light_2, light_3 = ctrl_points
+    light_1, light_2, light_3 = align_points
     delta_12 = light_2 - light_1
     delta_13 = light_3 - light_1
     indices = first(filter(v -> v[2] - v[1] == delta_12 && v[3] - v[1] == delta_13, vs))
