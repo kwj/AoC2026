@@ -48,7 +48,7 @@ function d06_p2(
 )
     adj_dict = parse_file(fname)
 
-    # Let the first corner found be the origin.
+    # Let the first corner found be the tentative origin.
     origin = something(findfirst(v -> length(v) == 2 , adj_dict))
 
     # coords: A dictionary mapping light IDs to Cartesian indices
@@ -73,7 +73,7 @@ function d06_p2(
         end
     end
 
-    # Create a matrix of light IDs.
+    # Create a matrix for the grid of light IDs.
     mat = zeros(Int, Tuple(maximum(values(coords))))
     for (light_id, c_idx) in coords
         mat[c_idx] = light_id
@@ -82,17 +82,20 @@ function d06_p2(
     # Determine the placement of the remaining lights in column-major order.
     for x = 2:lastindex(mat, 1)
         for y = 2:lastindex(mat, 2)
-            light = first(
+            light_id = first(
                 x for x in intersect(adj_dict[mat[x, y - 1]], adj_dict[mat[x - 1, y]])
                 if !haskey(coords, x)
             )
             idx = CIdx(x, y)
-            coords[light] = idx
-            mat[idx] = light
+            coords[light_id] = idx
+            mat[idx] = light_id
         end
     end
 
-    # Get the candidate coordinates of the lights for alignment (ID = 1, 2, 3) and the target light.
+    # Get the candidate coordinates of the alignment lights (ID: 1, 2, 3) and the target light.
+    #
+    # Since the current origin is provisional, there are a total of 8 possible patterns resulting
+    # from a combination of a 90-degree rotation and reflection.
     vs = Vector{Vector{CIdx{2}}}()
     for j = 0:3
         A = rotl90(mat, j)
@@ -100,14 +103,15 @@ function d06_p2(
         push!(vs, [something(findfirst(==(k), A')) for k = (1, 2, 3, target)])
     end
 
-    # Determine the correct orientation of the grid, and get the coordinates of lights.
+    # Determine the correct orientation of the grid, and get the relative coordinates of lights.
     light_1, light_2, light_3 = align_points
     delta_12 = light_2 - light_1
     delta_13 = light_3 - light_1
     result = filter(v -> v[2] - v[1] == delta_12 && v[3] - v[1] == delta_13, vs)
     @assert length(result) == 1 "No definitive answer was found! Something went wrong."
 
-    # Adjust the coordinate of the target light by the offset.
+    # Convert relative coordinates from the origin to actual coordinates
+    # to determine the target coordinates.
     cidx_1, _, _, cidx_target = first(result)
     Tuple(cidx_target + (light_1 - cidx_1))
 end
