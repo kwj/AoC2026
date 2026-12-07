@@ -51,7 +51,7 @@ function d06_p2(
     # Let the first corner found be the origin.
     origin = something(findfirst(v -> length(v) == 2 , adj_dict))
 
-    # light ID => Cartesian Index
+    # coords: A dictionary mapping light IDs to Cartesian indices
     coords = Dict{Int, CIdx{2}}()
     coords[origin] = CIdx(1, 1)
 
@@ -93,7 +93,7 @@ function d06_p2(
         end
     end
 
-    # Get the coordinates of the lights for alignment (ID = 1, 2, 3), and the target.
+    # Get the candidate coordinates of the lights for alignment (ID = 1, 2, 3) and the target light.
     vs = Vector{Vector{CIdx{2}}}()
     for j = 0:3
         A = rotl90(mat, j)
@@ -101,7 +101,7 @@ function d06_p2(
         push!(vs, [something(findfirst(==(k), A')) for k = [1, 2, 3, target]])
     end
 
-    # Determine the orientation of the grid and get the coordinate of the target.
+    # Determine the correct orientation of the grid, and get the coordinates of lights.
     light_1, light_2, light_3 = align_points
     delta_12 = light_2 - light_1
     delta_13 = light_3 - light_1
