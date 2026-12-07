@@ -108,6 +108,7 @@ function d06_p2(
     result = filter(v -> v[2] - v[1] == delta_12 && v[3] - v[1] == delta_13, vs)
     @assert length(result) == 1 "No definitive answer was found! Something went wrong."
 
+    # Adjust the coordinate of the target light by the offset.
     cidx_1, _, _, cidx_target = first(result)
     Tuple(cidx_target + (light_1 - cidx_1))
 end
