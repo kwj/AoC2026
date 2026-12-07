@@ -8,6 +8,7 @@ solutions = [
     "day_03/d03.jl",
     "day_04/d04.jl",
     "day_05/d05.jl",
+    "day_06/d06.jl",
 ]
 
 for sol in solutions

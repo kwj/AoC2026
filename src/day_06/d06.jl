@@ -1,0 +1,119 @@
+
+module Day06
+
+const CIdx = CartesianIndex
+
+function parse_file(fname::String)
+    grid = Dict{Int, Set{Int}}()
+    data = split.(readlines(joinpath(@__DIR__, fname)), r"[-,]", keepempty = false)
+
+    foreach(map.(s -> parse(Int, s), data)) do v
+        key = v[1]
+        union!(get!(grid, key, Set{Int}()), @view v[2:end])
+
+        for x in @view v[2:end]
+            push!(get!(grid, x, Set{Int}()), key)
+        end
+    end
+
+    grid
+end
+
+function d06_p1(fname::String = "input")
+    adj_dict = parse_file(fname)
+    grid = copy(adj_dict)
+    visited = Set{Int}()
+
+    # Peeling the grid starting from the outside.
+    while length(grid) > 4
+        outer = filter(((_, v),) -> length(v) <= 3, grid)
+        union!(visited, keys(outer))
+
+        for light in keys(outer)
+            for adj in adj_dict[light]
+                adj ∈ visited && continue
+                setdiff!(grid[adj], light)
+            end
+            delete!(grid, light)
+        end
+    end
+
+    id = collect(keys(grid))
+    @assert length(id) == 1 "In this problem, there must be exactly one light in the center of the grid."
+
+    id[begin]
+end
+
+function d06_p2(
+    fname::String = "input";
+    target::Int = 2026,
+    ctrl_points::Vector{CIdx{2}} = CIdx.([(47, 30), (29, 59), (56, 35)])
+)
+    adj_dict = parse_file(fname)
+
+    # Let the first corner found be the origin.
+    origin = something(findfirst(v -> length(v) == 2 , adj_dict))
+
+    # light ID => Cartesian Index
+    coords = Dict{Int, CIdx{2}}()
+    coords[origin] = CIdx(1, 1)
+
+    # Determine the lights along the X-axis (row) and Y-axis (column) directions,
+    # starting from the origin.
+    for (delta, seed) in zip(CIdx.([(1, 0), (0, 1)]), adj_dict[origin])
+        curr = seed
+        idx = coords[origin] + delta
+        coords[curr] = idx
+
+        while length(adj_dict[curr]) == 3
+            next = first(
+                n for n in adj_dict[curr]
+                if !haskey(coords, n) && length(adj_dict[n]) < 4
+            )
+            idx += delta
+            coords[next] = idx
+            curr = next
+        end
+    end
+
+    # Create a matrix of light IDs.
+    x_len, y_len = Tuple(maximum(values(coords)))
+    mat = zeros(Int, x_len, y_len)
+    for (k, v) in coords
+        mat[v] = k
+    end
+
+    # Determine the placement of the remaining lights.
+    for x = 2:x_len
+        for y = 2:y_len
+            light = first(
+                x for x in intersect(adj_dict[mat[x, y - 1]], adj_dict[mat[x - 1, y]])
+                if !haskey(coords, x)
+            )
+            idx = CIdx(x, y)
+            coords[light] = idx
+            mat[idx] = light
+        end
+    end
+
+    # Get the coordinates of the control lights, ID = 1, 2, 3, and the target.
+    vs = Vector{Vector{CIdx{2}}}()
+    for j = 0:3
+        A = rotl90(mat, j)
+        push!(vs, [something(findfirst(==(k), A)) for k = [1, 2, 3, target]])
+        push!(vs, [something(findfirst(==(k), A')) for k = [1, 2, 3, target]])
+    end
+
+    # Determine the orientation of the grid and get the coordinate of the target.
+    light_1, light_2, light_3 = ctrl_points
+    delta_12 = light_2 - light_1
+    delta_13 = light_3 - light_1
+    indices = first(filter(v -> v[2] - v[1] == delta_12 && v[3] - v[1] == delta_13, vs))
+
+    Tuple(indices[end] + (light_1 - indices[1]))
+end
+
+end #module
+
+using .Day06: d06_p1, d06_p2
+export d06_p1, d06_p2
