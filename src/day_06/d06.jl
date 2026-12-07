@@ -109,6 +109,7 @@ function d06_p2(
     delta_12 = light_2 - light_1
     delta_13 = light_3 - light_1
     indices = first(filter(v -> v[2] - v[1] == delta_12 && v[3] - v[1] == delta_13, vs))
+    @assert !isempty(indices) "No answer was found! Something went wrong."
 
     Tuple(indices[end] + (light_1 - indices[1]))
 end
