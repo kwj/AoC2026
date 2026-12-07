@@ -21,27 +21,24 @@ end
 
 function d06_p1(fname::String = "input")
     adj_dict = parse_file(fname)
-    grid = copy(adj_dict)
     visited = Set{Int}()
 
     # Peeling the grid starting from the outside.
-    while length(grid) > 4
-        outer = filter(((_, v),) -> length(v) <= 3, grid)
+    while length(adj_dict) > 4
+        outer = filter(((_, v),) -> length(v) <= 3, adj_dict)
         union!(visited, keys(outer))
 
         for light in keys(outer)
             for adj in adj_dict[light]
                 adj ∈ visited && continue
-                setdiff!(grid[adj], light)
+                setdiff!(adj_dict[adj], light)
             end
-            delete!(grid, light)
+            delete!(adj_dict, light)
         end
     end
 
-    id = collect(keys(grid))
-    @assert length(id) == 1 "In this problem, there must be exactly one light in the center of the grid."
-
-    id[begin]
+    @assert length(adj_dict) == 1 "In this problem, there must be exactly one light in the center of the grid."
+    keys(adj_dict) |> first
 end
 
 function d06_p2(
@@ -83,7 +80,7 @@ function d06_p2(
         mat[v] = k
     end
 
-    # Determine the placement of the remaining lights.
+    # Determine the placement of the remaining lights in column-major order.
     for x = 2:x_len
         for y = 2:y_len
             light = first(
