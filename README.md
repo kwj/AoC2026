@@ -16,6 +16,8 @@ I used the Julia programming language.
 * [Day 4: Perilous Pier](./src/day_04/d04.jl) d04_p1(), d04_p2()
 * [Day 5: Rhythmic Factory](./src/day_05/d05.jl) d05_p1(), d05_p2()
 * [Day 6: Obscured Airfield](./src/day_06/d06.jl) d06_p1(), d06_p2()
+* Day 7: Lava Flows \[WIP] <!--[Day 7: Lava Flows](./src/day_07/d07.jl) d07_p1(), d07_p2()-->
+* [Day 8: Word Pass](./src/day_08/d08.jl) d08_p1(), d08_p2()
 
 ## How to use
 
