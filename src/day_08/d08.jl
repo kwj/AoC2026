@@ -3,13 +3,13 @@ module Day08
 
 #=
                                                            pos
-     triangular number block #: 1  2   3          K         v
-       [seed (length:seed_len)][.][..][...] .... [..........X............*]
-                    block size: 1  2   3          k                      ^
+  triangular number block #: 1  2   3          K         v                  K+1
+    [seed (length:seed_len)][.][..][...] .... [..........X.... . . . ....*][....... . .
+                 block size: 1  2   3          k                         ^  k+1
                                                                          E
-                                  The position of the last element of the K-th block is:
-                                          E = seed_len + 1 + 2 + 3 + ... + k
-                                            = seed_len + k(k + 1)/2
+                                The position of the last element of the K-th block is:
+                                       E = seed_len + 1 + 2 + 3 + ... + k
+                                         = seed_len + k(k + 1)/2
 
   Q: Where did this character `X` (position: `pos`) within the K-th triangular number
      block come from?
