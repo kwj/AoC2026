@@ -2,3 +2,9 @@ name = "AoC2026"
 uuid = "48cdddf4-e78d-43c9-bdac-e16f98e7653a"
 version = "0.1.0"
 authors = ["kwj <kwj@vlax.net>"]
+
+[deps]
+OrderedCollections = "bac558e1-5e72-5ebc-8fee-abe8a469f55d"
+
+[compat]
+OrderedCollections = "2.0.3"
