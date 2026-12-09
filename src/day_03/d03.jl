@@ -49,16 +49,25 @@ function d03_p2(fname::String = "input")
     tree_map = parse_file(fname)
 
     # Cartesian indices in row-major order
+    #
+    # As a result, the subsequent elements are positioned either at the same level as a preceding
+    # element or below it. In other words, it is the order of the X-coordinates.
+    #
+    #  O ---------> Y-axis
+    #  |
+    #  |
+    #  v
+    # X-axis
     trees = sort!(findall(tree_map), by = x -> (x[1], x[2]))
     @assert length(trees) >= 4 "At least 4 trees are required."
 
-    # Make combinations of the starting and end point of an edge
+    # Make combinations of the starting and end point of an edge.
     pair_gen = (
         (trees[x], trees[y])
         for x in firstindex(trees):lastindex(trees) - 1
-        if trees[x][1] < size(trees, 1) # Skip if the starting point is in the bottom row
+        if trees[x][1] < size(trees, 1) # Skip if the starting point is in the bottom row.
         for y in (x + 1):lastindex(trees)
-        if trees[x][2] < trees[y][2] # Only when the end point is relatively to the right
+        if trees[x][2] < trees[y][2] # Only when the end point is relatively to the right.
     )
     count_square(tree_map, pair_gen)
 end

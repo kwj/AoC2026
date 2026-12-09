@@ -2,27 +2,36 @@
 module Day08
 
 #=
-                                                     pos
-                          1  2   3          K         v
-  [seed(length:seed_len)][.][..][...] .... [..........X............E]
-                                                                   ^
-                                  The position of the last element of the `k`-th block is:
+                                                           pos
+     triangular number block #: 1  2   3          K         v
+       [seed (length:seed_len)][.][..][...] .... [..........X............*]
+                    block size: 1  2   3          k                      ^
+                                                                         E
+                                  The position of the last element of the K-th block is:
                                           E = seed_len + 1 + 2 + 3 + ... + k
                                             = seed_len + k(k + 1)/2
 
-  Q: Where did this `X` come from?
-  A: A block of length `k` starting from the k-th element from the beginning.
+  Q: Where did this character `X` (position: `pos`) within the K-th triangular number
+     block come from?
+  A: The character came from the seed string or a chunk that starts with the k-th
+     element from the beginning. The length of this chunk is `k`. Note that the chunk
+     is distinct from blocks by triangular number.
 
-  Q: Where was X's previous position?
-  A: prev_pos = k + (E - pos).
+  Q: Where was X's previous absolute position?
+  A: prev_pos = k + (E - pos), where `E` is the absolute position of the last element
+     in the K-th triangular number block. Note that the method for determining `E` is
+     as described at the beginning figure.
 
-  Q: What is the termination condition?
-  A: prev_pos is in the seed string.
+  Q: Thus, need to know `k`. Given `X`s position (`pos`) and the seed string, how can
+     the block `K` (length: `k`) that contains `X`, be identified?
+  A: The following equation must be satisfied.
+       (k - 1)k/2 < pos - seed_len <= k(k + 1)/2
+     Let x = pos - seed_len, k = Ceil[ (sqrt(8x + 1) - 1)/2 ].
 
-  Q: How can block `K` (length: `k`) that contains `X` whoose position is `pos`, be identified?
-  A: (k - 1)k/2 < pos - seed_len <= k(k + 1)/2
-       assume that T = pos - seed_len
-         k = Ceil[ (sqrt(8T + 1) - 1)/2 ]
+  Q: Okay, since showing the above, we know that this problem can be solved
+     using iteration — but what, then, should the termination condition be?
+  A: Of course, we stop the process when prev_pos becomes to point to a
+     character in the seed string, prev_pos <= seed_len.
 =#
 
 function parse_file(fname::String)
@@ -37,6 +46,7 @@ end
 function find_char(seed::AbstractString, pos::Int)
     seed_len = length(seed)
 
+    # For the algorithm used in the code below, refer to the comment at the begining.
     while pos > seed_len
         k = ceil(Int, (sqrt(8 * (pos - seed_len) + 1) - 1) / 2)
         E = seed_len + div(k * (k + 1), 2)

@@ -202,6 +202,14 @@ end
 function d05_p2(fname::String = "input")
     panel_op = make_panel(parse_file(fname))
 
+    # Table specifications
+    #
+    # size: 10_000 (for numbers 0 ... 9999)
+    # element: -1 (numbers not appeared)
+    #          x ≥ 0 (number `x` is already appeared)
+    #
+    # for example, the initial state (where only 0 has appeared):
+    #   [0, -1, -1, ..., -1]
     tbl_size = 10_000
     curr_tbl = fill(-1, tbl_size)
     curr_tbl[1] = 0
@@ -213,7 +221,7 @@ function d05_p2(fname::String = "input")
         fill!(next_tbl, -1)
         panel_op(curr_tbl, next_tbl)
 
-        # Remain only new values to the next round.
+        # Remain only new appeared numbers to the next round.
         next_flag = false
         for (idx, v) in enumerate(next_tbl)
             isnegative(v) && continue
@@ -224,6 +232,7 @@ function d05_p2(fname::String = "input")
                 next_tbl[idx] = -1
             end
         end
+        # After a round, if no new numbers appear, exit this loop.
         !next_flag && break
 
         curr_tbl, next_tbl = next_tbl, curr_tbl
