@@ -84,15 +84,15 @@ function gauss_jordan_elimination_dict(
     key_indices, A, b
 end
 
-function d07(fname::String, key::Symbol)
+function d07(fname::String, key::String)
     eqs, rhs = parse_file(fname)
     key_indices, _A, b = gauss_jordan_elimination_dict(eqs, rhs)
 
-    trunc.(Int, reim(b[key_indices[key]]))
+    trunc.(Int, reim(b[key_indices[Symbol(key)]]))
 end
 
-d07_p1(fname::String = "input") = d07(fname, Symbol("SHOVEL"))
-d07_p2(fname::String = "input") = d07(fname, Symbol("X"))
+d07_p1(fname::String = "input"; target::String = "SHOVEL") = d07(fname, target)
+d07_p2(fname::String = "input"; target::String = "X") = d07(fname, target)
 
 end #module
 
