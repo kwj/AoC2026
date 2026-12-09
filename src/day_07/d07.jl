@@ -30,7 +30,7 @@ function parse_file(fname::String)
         else
             # between: D is between E and B
             #   D = (E + B) * 0.5
-            #   D - 0.5E - 0.5B = 0
+            #   2D - E - B = 0
             push!(eqs, LittleDict((Symbol(words[1]), Symbol(words[4]), Symbol(words[6])), (2, -1, -1)))
             push!(rhs, complex(0.0))
         end

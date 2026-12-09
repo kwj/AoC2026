@@ -24,9 +24,9 @@ module Day08
 
   Q: Thus, need to know `k`. Given `X`s position (`pos`) and the seed string, how can
      the block `K` (length: `k`) that contains `X`, be identified?
-  A: The following equation must be satisfied.
+  A: The following inequalities must be satisfied.
        (k - 1)k/2 < pos - seed_len <= k(k + 1)/2
-     Let x = pos - seed_len, k = Ceil[ (sqrt(8x + 1) - 1)/2 ].
+     Let x = pos - seed_len, so k = Ceil[ (sqrt(8x + 1) - 1)/2 ].
 
   Q: Okay, since showing the above, we know that this problem can be solved
      using iteration — but what, then, should the termination condition be?
