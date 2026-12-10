@@ -1,7 +1,7 @@
 
 module Day07
 
-import OrderedCollections: LittleDict
+import DataStructures: LittleDict
 
 const EPS = 1.0e-9
 const CoeeficientType = ComplexF64
