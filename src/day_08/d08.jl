@@ -2,7 +2,7 @@
 module Day08
 
 #=
-                                                           pos
+                                                        pos
   triangular number block #: 1  2   3          K         v                  K+1
     [seed (length:seed_len)][.][..][...] .... [..........X.... . . . ....*][....... . .
                  block size: 1  2   3          k                         ^  k+1
