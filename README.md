@@ -6,7 +6,7 @@ URL: https://adventofcode.com/2026
 
 I used the Julia programming language.
 
-* [Julia](https://julialang.org/) (confirmed to work with Julia v1.13.4)
+* [Julia](https://julialang.org/) (confirmed to work with Julia v1.13.5)
 
 ## Solutions
 
@@ -18,6 +18,7 @@ I used the Julia programming language.
 * [Day 6: Obscured Airfield](./src/day_06/d06.jl) d06_p1(), d06_p2()
 * [Day 7: Lava Flows](./src/day_07/d07.jl) d07_p1(), d07_p2()
 * [Day 8: Word Pass](./src/day_08/d08.jl) d08_p1(), d08_p2()
+* [Day 9: Peaceful Parlor](./src/day_09/d09.jl) d09_p1(), d09_p2()
 
 ## How to use
 

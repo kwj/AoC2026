@@ -1,6 +1,6 @@
 module AoC2026
 
-# include.(filter(contains(r".jl$"), readdir(joinpath(@__DIR__, "lib"), join = true)))
+include.(filter(contains(r".jl$"), readdir(joinpath(@__DIR__, "lib"), join = true)))
 
 solutions = [
     "day_01/d01.jl",
@@ -11,6 +11,7 @@ solutions = [
     "day_06/d06.jl",
     "day_07/d07.jl",
     "day_08/d08.jl",
+    "day_09/d09.jl",
 ]
 
 for sol in solutions
