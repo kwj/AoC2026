@@ -20,6 +20,7 @@ I used the Julia programming language.
 * [Day 8: Word Pass](./src/day_08/d08.jl) d08_p1(), d08_p2()
 * [Day 9: Peaceful Parlor](./src/day_09/d09.jl) d09_p1(), d09_p2()
 * [Day 10: Icy Expanse](./src/day_10/d10.jl) d10_p1(), d10_p2()
+* [Day 11: Sprawling Warehouse](./src/day_11/d11.jl) d11_p1(), d11_p2()
 
 ## How to use
 
