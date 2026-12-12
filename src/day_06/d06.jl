@@ -80,6 +80,16 @@ function d06_p2(
     end
 
     # Determine the placement of the remaining lights in column-major order.
+    #
+    # Example:
+    #   Only (x, y) isn't determiend. The other lights—those to the left of or
+    #   above (x, y)—have already been determined.
+    #           ...       |     ...      |      ...
+    #      (x - 1, y - 1) | (x - 1, y)   |      ...
+    #          (x, y - 1) | (x, y)
+    #
+    #   So, (x, y) = ∩(neighbours[(x, y - 1)], neighbours[(x - 1, y)])
+    #
     for x = 2:lastindex(mat, 1)
         for y = 2:lastindex(mat, 2)
             light_id = first(
@@ -103,7 +113,8 @@ function d06_p2(
         push!(vs, [something(findfirst(==(k), A')) for k = (1, 2, 3, target)])
     end
 
-    # Determine the correct orientation of the grid, and get the relative coordinates of lights.
+    # Determine the correct orientation of the grid, and get the relative
+    # coordinates of the alignment lights.
     light_1, light_2, light_3 = align_points
     delta_12 = light_2 - light_1
     delta_13 = light_3 - light_1
