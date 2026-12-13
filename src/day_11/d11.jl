@@ -7,7 +7,7 @@ function parse_file(fname::String)
    split.(readlines(joinpath(@__DIR__, fname)), " ")
 end
 
-# I decided to have a bit of fun with it lol
+# I decided to have a bit of fun with the part 1 lol
 function make_ops_p1(data::Vector{Vector{SubString{String}}})
     always_true = Returns(true)
     result = Vector{Function}()
@@ -72,19 +72,22 @@ end
 
 function d11_p2(fname::String = "input")
     data = parse_file(fname)
-    curr_rngs = [2026, 2026]
+    post_rngs = [2026, 2026] # [start-1, stop-1, start-2, stop-2, ...]
 
     for words in reverse(data)
         if words[3] == "acc"
             # acc + N
-            next_rngs = map(x -> x - parse(Int, words[5]), curr_rngs)
+            pre_rngs = map(x -> x - parse(Int, words[5]), post_rngs)
         else
             # N - acc
-            next_rngs = map(x -> parse(Int, words[3]) - x, @view curr_rngs[end:-1:begin])
+            #
+            # This subtraction flip the relationship between a larger value and a smaller value.
+            # So, reverse slice, [end:-1:begin], is needed to keep in order.
+            pre_rngs = map(x -> parse(Int, words[3]) - x, @view post_rngs[end:-1:begin])
         end
 
         if length(words) == 5
-            curr_rngs = next_rngs
+            post_rngs = pre_rngs
             continue
         end
 
@@ -92,22 +95,37 @@ function d11_p2(fname::String = "input")
 
         thr = parse(Int, words[9])
 
+        # Cheap tricks for later conditional processing
         if words[8] == "<"
             thr -= 1
-            curr_rngs, next_rngs = next_rngs, curr_rngs
+            post_rngs, pre_rngs = pre_rngs, post_rngs
         end
 
-        idx = searchsortedlast(curr_rngs, thr)
-        curr_rngs = curr_rngs[1:idx]
-        isodd(idx) && push!(curr_rngs, thr)
+        # Cases:
+        #  1a) ... if acc > N
+        #   Find the ranges that were not converted. Thus, X ≤ N, where X ∈ post.
+        #  1b) ... if acc < N
+        #   Find the ranges that were converted. Thus, X ≤ N - 1, where X ∈　pre.
+        idx = searchsortedlast(post_rngs, thr)
+        post_rngs = post_rngs[1:idx]
+        isodd(idx) && push!(post_rngs, thr)
 
-        idx = searchsortedfirst(next_rngs, thr + 1)
-        next_rngs = isodd(idx) ? next_rngs[idx:end] : vcat(thr + 1, @view next_rngs[idx:end])
+        # Cases:
+        #  2a) ... if acc > N
+        #   Find the ranges that were converted. Thus, X ≥ N + 1, where X ∈ pre.
+        #  2b) ... if acc < N
+        #   Find the ranges that were not converted. Thus, X ≥ N, where X ∈　post.
+        idx = searchsortedfirst(pre_rngs, thr + 1)
+        pre_rngs = isodd(idx) ? pre_rngs[idx:end] : vcat(thr + 1, @view pre_rngs[idx:end])
 
-        curr_rngs = sort_and_shrink(curr_rngs, next_rngs)
+        # Sort ranges because searchsortedfirst/searchsortedlast can be only used for sorted data.
+        #
+        # I didn't verify whether the processing results in any overlaps,
+        # but I remove them, just to be safe.
+        post_rngs = sort_and_shrink(post_rngs, pre_rngs)
     end
 
-    sum(zip((@view curr_rngs[1:2:end - 1]), (@view curr_rngs[2:2:end]))) do (a, b)
+    sum(zip((@view post_rngs[1:2:end - 1]), (@view post_rngs[2:2:end]))) do (a, b)
         b - a + 1
     end
 end
