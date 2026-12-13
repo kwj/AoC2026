@@ -93,9 +93,8 @@ function d11_p2(fname::String = "input")
 
         # The following part handles the "if" clause.
 
-        thr = parse(Int, words[9])
-
         # Cheap tricks for later conditional processing
+        thr = parse(Int, words[9])
         if words[8] == "<"
             thr -= 1
             post_rngs, pre_rngs = pre_rngs, post_rngs
@@ -125,6 +124,7 @@ function d11_p2(fname::String = "input")
         post_rngs = sort_and_shrink(post_rngs, pre_rngs)
     end
 
+    @assert iseven(length(post_rngs)) "Internal error."
     sum(zip((@view post_rngs[1:2:end - 1]), (@view post_rngs[2:2:end]))) do (a, b)
         b - a + 1
     end
