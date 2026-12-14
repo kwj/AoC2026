@@ -45,49 +45,98 @@ function d11_p1(fname::String = "input"; x::Int = 2026)
     x
 end
 
-function sort_and_shrink(xs::Vector{Int}, ys::Vector{Int})
-    data = zip(Iterators.flatten((xs, ys)), Iterators.cycle((-1, 1))) |> collect |> sort
-    tpls = Vector{Tuple{Int, Int}}()
-    start = 0
-    cnt = 0
-    merging = false
+# Note that the first argument `xs` will be modified.
+function merge_and_shrink!(xs::Vector{Int}, ys::Vector{Int})
+    # merge
+    px = length(xs)
+    py = length(ys)
+    resize!(xs, px + py)
 
-    for (n, c) in data
-        cnt += c
-        if merging == false
-            if !isempty(tpls) && tpls[end][2] + 1 == n
-                start, _ = pop!(tpls)
-            else
-                start = n
-            end
-            merging = true
-        elseif iszero(cnt)
-            push!(tpls, (start, n))
-            merging = false
+    ptr = px + py - 1
+    px -= 1
+    py -= 1
+
+    while px >= 1 && py >= 1
+        if xs[px] > ys[py]
+            xs[ptr + 1] = xs[px + 1]
+            xs[ptr] = xs[px]
+            px -= 2
+            ptr -= 2
+        else
+            xs[ptr + 1] = ys[py + 1]
+            xs[ptr] = ys[py]
+            py -= 2
+            ptr -= 2
         end
     end
 
-    collect(Iterators.flatten(tpls))
+    while py >= 1
+        xs[ptr + 1] = ys[py + 1]
+        xs[ptr] = ys[py]
+        py -= 2
+        ptr -= 2
+    end
+
+    length(xs) == 2 && return
+
+    # shrink
+    p1 = 1
+    p2 = 3
+    merge_flag = false
+    while p2 < length(xs)
+        if xs[p1 + 1] + 1 >= xs[p2]
+            xs[p1 + 1] = xs[p2 + 1]
+            p2 += 2
+            merge_flag = true
+        else
+            if merge_flag
+                p1 += 2
+                xs[p1] = xs[p2]
+                xs[p1 + 1] = xs[p2 + 1]
+                p2 += 2
+                merge_flag = false
+            else
+                p1 += 2
+                if p1 != p2
+                    xs[p1] = xs[p2]
+                    xs[p1 + 1] = xs[p2 + 1]
+                end
+                p2 += 2
+            end
+        end
+    end
+
+    resize!(xs, p1 + 1)
 end
 
 function d11_p2(fname::String = "input")
     data = parse_file(fname)
     post_rngs = [2026, 2026] # [start-1, stop-1, start-2, stop-2, ...]
+    pre_rngs = Vector{eltype(post_rngs)}(undef, length(post_rngs))
 
     for words in reverse(data)
-        if words[3] == "acc"
-            # acc + N
-            pre_rngs = map(x -> x - parse(Int, words[5]), post_rngs)
+        resize!(pre_rngs, length(post_rngs))
+        if words[4] == "+"
+            # post = pre + N
+            #   --> pre = post - N
+            N = parse(Int, words[5])
+            for (idx, x) in enumerate(post_rngs)
+                pre_rngs[idx] = x - N
+            end
         else
-            # N - acc
+            # post = N - pre
+            #   --> pre = N - post
             #
             # This subtraction flip the relationship between a larger value and a smaller value.
             # So, reverse slice, [end:-1:begin], is needed to keep in order.
-            pre_rngs = map(x -> parse(Int, words[3]) - x, @view post_rngs[end:-1:begin])
+            N = parse(Int, words[3])
+            for (idx, x) in enumerate(@view post_rngs[end:-1:begin])
+                pre_rngs[idx] = N - x
+            end
         end
 
         if length(words) == 5
-            post_rngs = pre_rngs
+            post_rngs, pre_rngs = pre_rngs, post_rngs
             continue
         end
 
@@ -106,7 +155,8 @@ function d11_p2(fname::String = "input")
         #  1b) ... if acc < N
         #   Find the ranges that were converted. Thus, X ≤ N - 1, where X ∈　pre.
         idx = searchsortedlast(post_rngs, thr)
-        post_rngs = post_rngs[1:idx]
+        #post_rngs = post_rngs[1:idx]
+        resize!(post_rngs, idx)
         isodd(idx) && push!(post_rngs, thr)
 
         # Cases:
@@ -115,13 +165,24 @@ function d11_p2(fname::String = "input")
         #  2b) ... if acc < N
         #   Find the ranges that were not converted. Thus, X ≥ N, where X ∈　post.
         idx = searchsortedfirst(pre_rngs, thr + 1)
-        pre_rngs = isodd(idx) ? pre_rngs[idx:end] : vcat(thr + 1, @view pre_rngs[idx:end])
+        if idx > 1
+            if idx == 2
+                pre_rngs[1] = thr + 1
+            else
+                deleteat!(pre_rngs, 1:(idx - 2))
+                if isodd(idx)
+                    deleteat!(pre_rngs, 1)
+                else
+                    pre_rngs[1] = thr + 1
+                end
+            end
+        end
 
         # Sort ranges because searchsortedfirst/searchsortedlast can be only used for sorted data.
         #
         # I didn't verify whether the processing results in any overlaps,
         # but I remove them, just to be safe.
-        post_rngs = sort_and_shrink(post_rngs, pre_rngs)
+        merge_and_shrink!(post_rngs, pre_rngs)
     end
 
     @assert iseven(length(post_rngs)) "Internal error."
