@@ -1,6 +1,21 @@
 
 module Day11
 
+#=
+Reducing memory usage for the part 2 resulted in code that is hard to read.
+For a version where the original intent is clearer, please refer to commit 969df88.
+
+[Before (commit 969df88)]
+julia> @time d11_p2()
+  0.185291 seconds (2.98 k allocations: 116.833 MiB, 24.02% gc time)
+
+[After]
+julia> @time d11_p2()
+  0.004611 seconds (919 allocations: 18.657 MiB, 24.78% gc time)
+
+I feel like there might be a simpler algorithm, but I can’t think of one right now.
+=#
+
 using Base: Fix1, Fix2
 
 function parse_file(fname::String)
@@ -47,7 +62,7 @@ end
 
 # Note that the first argument `xs` will be modified.
 function merge_and_shrink!(xs::Vector{Int}, ys::Vector{Int})
-    # merge
+    # merge two sorted vectors
     px = length(xs)
     py = length(ys)
     resize!(xs, px + py)
@@ -80,29 +95,58 @@ function merge_and_shrink!(xs::Vector{Int}, ys::Vector{Int})
     length(xs) == 2 && return
 
     # shrink
-    p1 = 1
-    p2 = 3
-    merge_flag = false
+    p1 = 1 # a range info that is under updating
+    p2 = 3 # a range info being checked for potential mergingsource
+    merging_flag = false
     while p2 < length(xs)
         if xs[p1 + 1] + 1 >= xs[p2]
+            # In the case of a merge is needed.
+            #
+            # To reduce the subsequent processing, the end position of
+            # a range info is updated each time.
+            #
+            #        |<--- merge -... . .
+            #   .... [aₖ bₖ₊₁][aₖ₊₁ bₖ₊₁][aₖ₊₂ bₖ₊₂][   ][   ]....
+            #         p1  ^          |
+            #             +--(copy)--+
+            #           (move) p2 ------> p2
+            #
             xs[p1 + 1] = xs[p2 + 1]
             p2 += 2
-            merge_flag = true
+            merging_flag = true
         else
-            if merge_flag
-                p1 += 2
+            # Not under merging, or a merge must be termintated here.
+            p1 += 2
+            if merging_flag
+                # Range infos to be merged are determined, so make the next starting range info.
+                #
+                #        |<---------- merge ---------->| p2 -> p2 (move)
+                #   .... [aₖ bₖ₊₂][aₖ₊₁ bₖ₊₁][aₖ₊₂ bₖ₊₂][   ][   ]....
+                #             ^        ^             |    |
+                #             +---(already copied)---+    | copy the next starting range info
+                #  (move) p1 ---> p1   |                  |
+                #                      +----(overwrite)---+
                 xs[p1] = xs[p2]
                 xs[p1 + 1] = xs[p2 + 1]
-                p2 += 2
-                merge_flag = false
+                merging_flag = false
+            elseif p1 != p2
+                # If at least one merge already occurred, make the appropriate
+                # next starting range info.
+                #                                      p2 -> p2 (move)
+                #   .... [aₖ bₖ][aₖ₊₁ bₖ₊₁][aₖ₊₂ bₖ₊₂][   ][   ]....
+                #      (move)        ^                  |
+                #         p1 -> p1   |                  | copy the next starting range info
+                #                    +----(overwrite)---+
+                xs[p1] = xs[p2]
+                xs[p1 + 1] = xs[p2 + 1]
             else
-                p1 += 2
-                if p1 != p2
-                    xs[p1] = xs[p2]
-                    xs[p1 + 1] = xs[p2 + 1]
-                end
-                p2 += 2
+                # If a merge has not yet occurred, only move p1 and p2 without updating.
+                #                p2 ----> p2 (move)
+                #   .... [aₖ bₖ][aₖ₊₁ bₖ₊₁][aₖ₊₂ bₖ₊₂][   ][   ]....
+                #      (move)
+                #         p1 --> p1
             end
+            p2 += 2
         end
     end
 
@@ -111,7 +155,10 @@ end
 
 function d11_p2(fname::String = "input")
     data = parse_file(fname)
-    post_rngs = [2026, 2026] # [start-1, stop-1, start-2, stop-2, ...]
+
+    # vector of range infos
+    #   [start-1, stop-1, start-2, stop-2, ...]
+    post_rngs = [2026, 2026]
     pre_rngs = Vector{eltype(post_rngs)}(undef, length(post_rngs))
 
     for words in reverse(data)
