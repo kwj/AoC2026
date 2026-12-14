@@ -7,7 +7,7 @@ const CIdx = CartesianIndex
 const DIRS = (CIdx(-1, 0), CIdx(0, 1), CIdx(1, 0), CIdx(0, -1))
 
 function parse_file(fname::String)
-    regions = map.(collect, split.(split(readchomp(joinpath(@__DIR__, fname)), "\n\n"), "\n"))
+    regions = collect.(split.(split(readchomp(joinpath(@__DIR__, fname)), "\n\n"), "\n"))
     result = Vector{Tuple{Vector{CIdx{2}}, Vector{CIdx{2}}, Set{CIdx{2}}}}()
 
     for region_data in regions
