@@ -88,8 +88,7 @@ function d10_p1(fname::String = "input")
                 pos == maze.start && return steps # goal: the initial position of robot
                 steps += 1
 
-                for d = 1:4 # UP/RIGHT/DOWN/LEFT
-                    nbr = maze.nbrs[d, pos]
+                for nbr in @view maze.nbrs[:, pos] # UP/RIGHT/DOWN/LEFT
                     iszero(nbr) && continue
                     if steps < get(seen, nbr, typemax(Int))
                         push!(pq, (nbr, steps) => steps + h(pos, nbr, maze.cidx_map))
@@ -117,14 +116,12 @@ function make_dist(region::RegionInfo)
             pos, steps = popfirst!(q)
             steps += 1
 
-            for d = 1:4 # UP/RIGHT/DOWN/LEFT
-                for next_pos in maze.nbrs[d, pos]
-                    iszero(next_pos) && continue
-                    !isnegative(tbl[next_pos]) && continue
+            for next_pos in @view maze.nbrs[:, pos] # UP/RIGHT/DOWN/LEFT
+                iszero(next_pos) && continue
+                !isnegative(tbl[next_pos]) && continue
 
-                    tbl[next_pos] = steps
-                    push!(q, (next_pos, steps))
-                end
+                tbl[next_pos] = steps
+                push!(q, (next_pos, steps))
             end
         end
 
