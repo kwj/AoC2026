@@ -80,7 +80,7 @@ function d10_p1(fname::String = "input")
         sum(region.mazes) do maze
             # A* algorithm w/o path reconstruction history
             #
-            # Note: I don't verified, a simple BFS algorithm might be more suitable here.
+            # Note: I haven’t verified this, but a simple BFS algorithm might be more suitable here.
             pq = PriorityQueue{Tuple{Int, Int}, Int}() # (pos, steps) => priority
 
             # start from the shelter, however, there is no particular meaning to this choice.
@@ -168,9 +168,11 @@ function d10_p2(fname::String = "input")
 
     prod(parse_file(fname)) do region
         # Check for overflow to determine if the feature of packed position can be used.
+        #   packing: evalpoly()
+        #   unpacking: digits!()
         _  = Base.checked_pow(region.base, region.n)
 
-        buf = zeros(Int, region.n) # positions for all robots
+        buf = zeros(Int, region.n) # the positions of each robot
         foreach(((i, m),) -> buf[i] = m.start, enumerate(region.mazes))
         robots = evalpoly(region.base, buf)
         foreach(((i, m),) -> buf[i] = m.shelter, enumerate(region.mazes))
