@@ -167,6 +167,9 @@ function d10_p2(fname::String = "input")
     nbrs = zeros(Int, 2 * 4)
 
     prod(parse_file(fname)) do region
+        # Check for overflow to determine if the feature of packed position can be used.
+        _  = Base.checked_pow(region.base, region.n)
+
         buf = zeros(Int, region.n) # positions for all robots
         foreach(((i, m),) -> buf[i] = m.start, enumerate(region.mazes))
         robots = evalpoly(region.base, buf)
