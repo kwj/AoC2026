@@ -79,19 +79,24 @@ function d10_p1(fname::String = "input")
     prod(parse_file(fname)) do region
         sum(region.mazes) do maze
             # A* algorithm w/o path reconstruction history
+            #
+            # Note: I don't verified, a simple BFS algorithm might be more suitable here.
             pq = PriorityQueue{Tuple{Int, Int}, Int}() # (pos, steps) => priority
-            push!(pq, (maze.shelter, 0) => 0) # start from the shelter
+
+            # start from the shelter, however, there is no particular meaning to this choice.
+            push!(pq, (maze.shelter, 0) => 0)
+            goal = maze.start
             seen = Dict{Int, Int}()
 
             while !isempty(pq)
                 (pos, steps), _ = popfirst!(pq)
-                pos == maze.start && return steps # goal: the initial position of robot
+                pos == goal && return steps
                 steps += 1
 
                 for nbr in @view maze.nbrs[:, pos] # UP/RIGHT/DOWN/LEFT
                     iszero(nbr) && continue
                     if steps < get(seen, nbr, typemax(Int))
-                        push!(pq, (nbr, steps) => steps + h(pos, nbr, maze.cidx_map))
+                        push!(pq, (nbr, steps) => steps + h(nbr, goal, maze.cidx_map))
                         seen[nbr] = steps
                     end
                 end
