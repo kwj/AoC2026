@@ -132,9 +132,9 @@ function make_dist(region::RegionInfo)
 end
 
 function next_positions!(
+    nbrs::Vector{Int},
     pos::Int,
     buf::Vector{Int},
-    nbrs::Vector{Int},
     region::RegionInfo,
     dist:: Vector{Vector{Int}}
 )
@@ -180,7 +180,7 @@ function d10_p2(fname::String = "input")
             steps += 1
 
             # Set next positions and their heuristic weight into nbrs[].
-            next_positions!(robots, buf, nbrs, region, dist)
+            next_positions!(nbrs, robots, buf, region, dist)
             for (next_pos, weight) in zip((@view nbrs[1:2:end]), (@view nbrs[2:2:end]))
                 if steps < get(scores, next_pos, typemax(Int))
                     scores[next_pos] = steps
