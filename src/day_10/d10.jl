@@ -1,7 +1,8 @@
 
 module Day10
 
-using DataStructures: Deque, PriorityQueue
+using DataStructures: Deque
+using ..BucketQueue: BucketQueue
 
 # UP, RIGHT, DOWN, LEFT
 const CIdx = CartesianIndex
@@ -81,22 +82,22 @@ function d10_p1(fname::String = "input")
             # A* algorithm w/o path reconstruction history
             #
             # Note: I haven’t verified this, but a simple BFS algorithm might be more suitable here.
-            pq = PriorityQueue{Tuple{Int, Int}, Int}() # (pos, steps) => priority
+            bq = BucketQueue{Tuple{Int, Int}}((region.width + region.height) * 2)
 
             # start from the shelter, however, there is no particular meaning to this choice.
-            push!(pq, (maze.shelter, 0) => 0)
+            push!(bq, (maze.shelter, 0) => h(maze.start, maze.shelter, maze.cidx_map))
             goal = maze.start
             seen = Dict{Int, Int}()
 
-            while !isempty(pq)
-                (pos, steps), _ = popfirst!(pq)
+            while !isempty(bq)
+                (pos, steps), _ = pop!(bq)
                 pos == goal && return steps
                 steps += 1
 
                 for nbr in @view maze.nbrs[:, pos] # UP/RIGHT/DOWN/LEFT
                     iszero(nbr) && continue
                     if steps < get(seen, nbr, typemax(Int))
-                        push!(pq, (nbr, steps) => steps + h(nbr, goal, maze.cidx_map))
+                        push!(bq, (nbr, steps) => steps + h(nbr, goal, maze.cidx_map))
                         seen[nbr] = steps
                     end
                 end
@@ -163,29 +164,45 @@ function next_positions!(
 end
 
 function d10_p2(fname::String = "input")
-    # [next pos, heuristic weight, next pos, heuristic weight, ...] for UP/RIGHT/DOWN/LEFT
+    # A working buffer for storing the state after moving
+    # in the up, right, down, and left directions.
+    #
+    # [next pos, heuristic weight, next pos, heuristic weight, ...] UP/RIGHT/DOWN/LEFT
     nbrs = zeros(Int, 2 * 4)
 
     prod(parse_file(fname)) do region
         # Check for overflow to determine if the feature of packed position can be used.
         #   packing: evalpoly()
         #   unpacking: digits!()
-        _  = Base.checked_pow(region.base, region.n)
+        _ = Base.checked_pow(region.base, region.n)
 
-        buf = zeros(Int, region.n) # the positions of each robot
+        # A* algorithm w/o path reconstruction history
+
+        # A working buffer for storing stores positions of each robot
+        buf = zeros(Int, region.n)
+
         foreach(((i, m),) -> buf[i] = m.start, enumerate(region.mazes))
         robots = evalpoly(region.base, buf)
         foreach(((i, m),) -> buf[i] = m.shelter, enumerate(region.mazes))
         goal = evalpoly(region.base, buf)
 
-        # A* algorithm w/o path reconstruction history
-        pq = PriorityQueue{Tuple{Int, Int}, Int}() # (pos, steps) => priority
-        push!(pq, (robots, 0) => 0)
+        # exact shortest-path distances from shelters
         dist = make_dist(region)
-        scores = Dict{Int, Int}(robots => 0)
 
-        while !isempty(pq)
-            (robots, steps), _ = popfirst!(pq)
+        # Set the initial size of the bucket queue is 1.5 times the maximum value of
+        # exact shortest-path distances from each shelter to the robot's starting
+        # point. This multiplier is just an estimate and carries no special significance.
+        max_path_distance = typemin(Int)
+        for (i, maze) in pairs(region.mazes)
+            max_path_distance = max(max_path_distance, dist[i][maze.start])
+        end
+        bq = BucketQueue{Tuple{Int, Int}}(floor(Int, max_path_distance * 1.5))
+        push!(bq, (robots, 0) => 0)
+
+        scores = Dict{Int, Int}(robots => max_path_distance)
+
+        while !isempty(bq)
+            (robots, steps), _ = pop!(bq)
             robots == goal && return steps
             steps += 1
 
@@ -194,7 +211,7 @@ function d10_p2(fname::String = "input")
             for (next_pos, weight) in zip((@view nbrs[1:2:end]), (@view nbrs[2:2:end]))
                 if steps < get(scores, next_pos, typemax(Int))
                     scores[next_pos] = steps
-                    push!(pq, (next_pos, steps) => steps + weight)
+                    push!(bq, (next_pos, steps) => steps + weight)
                 end
             end
         end
