@@ -178,7 +178,7 @@ function d10_p2(fname::String = "input")
 
         # A* algorithm w/o path reconstruction history
 
-        # A working buffer for storing stores positions of each robot
+        # A working buffer for storing positions of each robot
         buf = zeros(Int, region.n)
 
         foreach(((i, m),) -> buf[i] = m.start, enumerate(region.mazes))

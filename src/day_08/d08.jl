@@ -2,8 +2,9 @@
 module Day08
 
 #=
-                                                        pos
-  triangular number block #: 1  2   3          K         v                  K+1
+ start position
+     1           triangular number block #:             pos
+     v                       1  2   3          K         v                  K+1
     [seed (length:seed_len)][.][..][...] .... [..........X.... . . . ....*][....... . .
                  block size: 1  2   3          k                         ^  k+1
                                                                          E
@@ -28,10 +29,10 @@ module Day08
        (k - 1)k/2 < pos - seed_len <= k(k + 1)/2
      Let x = pos - seed_len, so k = Ceil[ (sqrt(8x + 1) - 1)/2 ].
 
-  Q: Okay, since showing the above, we know that this problem can be solved
-     using iteration — but what, then, should the termination condition be?
+  Q: Okay, since showing the above, I've gotten that this problem can be solved
+     using iteration—but what, then, should the termination condition be?
   A: Of course, we stop the process when prev_pos becomes to point to a
-     character in the seed string, prev_pos <= seed_len.
+     character in the seed string, prev_pos <= seed_len in Julia.
 =#
 
 function parse_file(fname::String)
