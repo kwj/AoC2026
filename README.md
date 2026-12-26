@@ -21,6 +21,7 @@ I used the Julia programming language.
 * [Day 9: Peaceful Parlor](./src/day_09/d09.jl) d09_p1(), d09_p2()
 * [Day 10: Icy Expanse](./src/day_10/d10.jl) d10_p1(), d10_p2()
 * [Day 11: Sprawling Warehouse](./src/day_11/d11.jl) d11_p1(), d11_p2()
+* [Day 12: Unfathomable Workshop](./src/day_12/d12.jl) d12_p1()
 
 ## How to use
 
@@ -44,12 +45,13 @@ $
 
 ```console
 $ sh solve.sh
+
                _
    _       _ _(_)_     |  Documentation: https://docs.julialang.org
   (_)     | (_) (_)    |
    _ _   _| |_  __ _   |  Type "?" for help, "]?" for Pkg help.
   | | | | | | |/ _` |  |
-  | | |_| | | | (_| |  |  Version 1.13.4 (2026-11-13)
+  | | |_| | | | (_| |  |  Version 1.13.5 (2026-12-10)
  _/ |\__'_|_|_|\__'_|  |  Official https://julialang.org release
 |__/                   |
 
