@@ -56,7 +56,7 @@ function d06_p2(
     coords[origin] = CIdx(1, 1)
 
     # Determine the lights along the X-axis (row) and Y-axis (column) directions,
-    # starting from the origin.
+    # starting from the tentative origin.
     for (delta, seed) in zip(CIdx.([(1, 0), (0, 1)]), adj_dict[origin])
         curr = seed
         idx = coords[origin] + delta

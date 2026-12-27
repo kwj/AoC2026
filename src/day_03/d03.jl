@@ -30,10 +30,10 @@ function d03_p1(fname::String = "input")
 
     acc = 0
     for (i, j) in segments
-        # Skip if the starting point is in the bottom row
+        # Skip if the starting point is in the bottom row.
         trees[i][1] == size(trees, 1) && break
 
-        # Make combinations of the starting and end point of an edge
+        # Make combinations of the starting and end point of a side.
         pair_gen = (
             (trees[x], trees[y])
             for x in i:(j - 1)

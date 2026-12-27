@@ -2,20 +2,19 @@
 module Day08
 
 #=
- start position
-     1           triangular number block #:             pos
-     v                       1  2   3          K         v                  K+1
+  triangular number block #: 1  2   3          K                            K+1
     [seed (length:seed_len)][.][..][...] .... [..........X.... . . . ....*][....... . .
-                 block size: 1  2   3          k                         ^  k+1
-                                                                         E
-                                The position of the last element of the K-th block is:
-                                       E = seed_len + 1 + 2 + 3 + ... + k
-                                         = seed_len + k(k + 1)/2
+     ^           block size: 1  2   3          k         ^               ^  k+1
+     |                                                   |               |
+     1                                                  pos              E
+            The position of the last element of the K-th block is:
+               E = seed_len + 1 + 2 + 3 + ... + k
+                 = seed_len + k(k + 1)/2
 
-  Q: Where did this character `X` (position: `pos`) within the K-th triangular number
+  Q: Where did a character `X` (position: `pos`) within the K-th triangular number
      block come from?
-  A: The character came from the seed string or a chunk that starts with the k-th
-     element from the beginning. The length of this chunk is `k`. Note that the chunk
+  A: It came from the seed string or a chunk that starts with the k-th element
+     from the beginning. The length of this chunk is `k`. Note that the chunk
      is distinct from blocks by triangular number.
 
   Q: Where was X's previous absolute position?
@@ -23,8 +22,8 @@ module Day08
      in the K-th triangular number block. Note that the method for determining `E` is
      as described at the beginning figure.
 
-  Q: Thus, need to know `k`. Given `X`s position (`pos`) and the seed string, how can
-     the block `K` (length: `k`) that contains `X`, be identified?
+  Q: Thus, it needs to know `k`. Given `X`s position (`pos`) and the seed string,
+     how can the block `K` (length: `k`) that contains `X`, be identified?
   A: The following inequalities must be satisfied.
        (k - 1)k/2 < pos - seed_len <= k(k + 1)/2
      Let x = pos - seed_len, so k = Ceil[ (sqrt(8x + 1) - 1)/2 ].

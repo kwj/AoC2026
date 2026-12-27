@@ -2,7 +2,7 @@
 module Day05
 
 #=
-Note: This program assumes that numbers in placeholders of [A->B] are less than 10.
+Note: This program assumes that a number in placeholders of [A->B] is less than 10.
 =#
 
 struct ControlPanel
@@ -150,7 +150,7 @@ function (p::ControlPanel)(curr_tbl::Vector{Int}, next_tbl::Vector{Int})
     end
 end
 
-# Avoid memory consumption istead of `evalpoly(10, replace!(digits(n), src => dst))`
+# Avoid memory consumption instead of `evalpoly(10, replace!(digits(n), src => dst))`
 function rplmt(n::Int, src::Int, dst::Int)
     x = 0
 
@@ -217,8 +217,9 @@ function d05_p2(fname::String = "input")
     next_tbl = fill(-1, tbl_size)
 
     while true
-        # [Warn] The 2nd argument is updated after calling panel_op(arg1, arg2).
         fill!(next_tbl, -1)
+
+        # [Warn] The 2nd argument is updated after calling panel_op(arg1, arg2).
         panel_op(curr_tbl, next_tbl)
 
         # Remain only new appeared numbers to the next round.
