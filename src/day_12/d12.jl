@@ -76,6 +76,7 @@ function eval_room(room::Matrix{Char}, conn_tbl::Dict{Char, ConnDict})
     tbl = ConnDict()
     foreach(d -> tbl[d] = Dict(), DIRS)
 
+    # Start from the center of each side.
     for (ent_pos, ent_from) in zip(entrances, DIRS)
         empty!(dist)
         q = Vector{Tuple{CIdx{2}, CIdx{2}, Int}}()
@@ -84,22 +85,27 @@ function eval_room(room::Matrix{Char}, conn_tbl::Dict{Char, ConnDict})
         while !isempty(q)
             pos, from, steps = popfirst!(q)
 
-            if !haskey(dist, (pos, from))
-                dist[(pos, from)] = steps
+            # This room, indicated by `pos`, has already been visited from the direction `from`.
+            haskey(dist, (pos, from)) && continue
 
-                if !checkbounds(Bool, room, pos)
-                    pos ∉ exits && error("There is an unexpected exit! : $(pos + from)")
+            dist[(pos, from)] = steps
+            if !checkbounds(Bool, room, pos)
+                # If a path exits a room at any point other than the center of a side,
+                # terminate the process abnormally.
+                pos ∉ exits && error("There is an unexpected exit! : $(pos + from)")
 
-                    tbl[ent_from][rev_dir(from)] = steps
-                else
-                    for (to, distance) in conn_tbl[room[pos]][from]
-                        next_pos = pos + to
-                        if checkbounds(Bool, room, next_pos) && room[next_pos] == '#'
-                            continue
-                        end
+                # Ignore when returned to the entrance (though, is such a case even possible?)
+                pos + from == ent_pos && continue
 
-                        push!(q, (next_pos, rev_dir(to), steps + distance))
+                tbl[ent_from][rev_dir(from)] = steps
+            else
+                for (to, distance) in conn_tbl[room[pos]][from]
+                    next_pos = pos + to
+                    if checkbounds(Bool, room, next_pos) && room[next_pos] == '#'
+                        continue
                     end
+
+                    push!(q, (next_pos, rev_dir(to), steps + distance))
                 end
             end
         end
@@ -112,16 +118,16 @@ function d12_p1(fname::String = "input"; recursion_count::Int = 8)
     recursive_rooms, conn_info = parse_file(fname)
     next_conn_info = empty(conn_info)
 
-    for _ = 1:(recursion_count + 1) # "+1" means an expansion from the mundane rooms.
-        for key in keys(recursive_rooms)
-            next_conn_info[key] = eval_room(recursive_rooms[key], conn_info)
+    for _ = 1:(1 + recursion_count) # "+1" means an expansion from the mundane rooms.
+        for (id, room) in recursive_rooms
+            next_conn_info[id] = eval_room(room, conn_info)
         end
 
-        conn_info = deepcopy(next_conn_info)
+        conn_info, next_conn_info = next_conn_info, conn_info
         empty!(next_conn_info)
     end
 
-    conn_info['T'][L][R] - 1
+    conn_info['T'][L][R] - 1 # "-1" means excepting the starting point
 end
 
 end #module
