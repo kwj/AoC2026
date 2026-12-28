@@ -25,8 +25,22 @@ module Day08
   Q: Thus, it needs to know `k`. Given `X`s position (`pos`) and the seed string,
      how can the block `K` (length: `k`) that contains `X`, be identified?
   A: The following inequalities must be satisfied.
-       (k - 1)k/2 < pos - seed_len <= k(k + 1)/2
-     Let x = pos - seed_len, so k = Ceil[ (sqrt(8x + 1) - 1)/2 ].
+         (k - 1)k/2 < pos - seed_len <= k(k + 1)/2
+
+     Let x = pos - seed_len.
+             (k - 1)k/2 < x <= k(k + 1)/2
+              (k - 1)k < 2x <= k(k + 1)
+         k² - 2k + 1/4 < 2x + 1/4 <= k² + 2k + 1/4
+           (k - 1/2)² < (8x + 1)/4 <= (k + 1/2)²
+            k - 1/2 < sqrt(8x + 1)/2 <= k + 1/2
+
+     Isolate k.
+            sqrt(8x + 1) - 1         sqrt(8x + 1) + 1
+            ----------------  <= k < ----------------
+                   2                        2
+
+     k is an integer lying in a half-open interval of length 1.
+     Therefore, k = Ceil[ (sqrt(8x + 1) - 1)/2 ].
 
   Q: Okay, since showing the above, I've gotten that this problem can be solved
      using iteration—but what, then, should the termination condition be?
